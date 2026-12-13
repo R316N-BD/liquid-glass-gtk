@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "Оптичний ефект (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "Налаштовуйте викривлення, розмиття та відблиски вікон у реальному часі."
+
+msgid "Edge Refraction"
+msgstr "Заломлення на краях"
+
+msgid "Curved lens distortion around window edges"
+msgstr "Викривлення вигнутої лінзи біля країв вікна"
+
+msgid "Soft Blur"
+msgstr "М'яке розмиття"
+
+msgid "Blur intensity behind the glass"
+msgstr "Інтенсивність розмиття за склом"
+
+msgid "Chromatic Aberration"
+msgstr "Хроматична аберація"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "Призматичне розділення RGB на заломлених краях"
+
+msgid "Specular Edge Highlight"
+msgstr "Дзеркальний контур країв"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "Чіткий сяючий скляний контур уздовж меж"
+
+msgid "Background Saturation"
+msgstr "Насиченість фону"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "Підсилює або пом'якшує кольори за вікном"
+
+msgid "Touch Glow (Cursor)"
+msgstr "Сяйво курсора"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "Динамічне сяйво, що рухається за вказівником миші"
+
+msgid "GTK & System Integration"
+msgstr "Інтеграція з GTK і системою"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "Керує прозорістю GTK3/GTK4 разом із розширенням."
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "Автоматично застосовувати прозору тему GTK"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "Після перемикання потрібно перезапустити GTK-програми"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "Оптичне заломлення та GLSL-шейдер"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "Вимкніть для нативного розмиття без шлейфів під час руху"
+
+msgid "Reset effect defaults"
+msgstr "Скинути налаштування ефекту"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "Повернути всі оптичні повзунки до значень Soft Light Glass"
+
+msgid "Reset"
+msgstr "Скинути"

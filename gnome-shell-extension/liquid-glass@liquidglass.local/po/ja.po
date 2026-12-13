@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "光学エフェクト (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "ウィンドウの屈折・ぼかし・反射をリアルタイムで調整します。"
+
+msgid "Edge Refraction"
+msgstr "エッジ屈折"
+
+msgid "Curved lens distortion around window edges"
+msgstr "ウィンドウ端の曲面レンズ歪み効果"
+
+msgid "Soft Blur"
+msgstr "ソフトブラー"
+
+msgid "Blur intensity behind the glass"
+msgstr "ガラス背面のぼかし強度"
+
+msgid "Chromatic Aberration"
+msgstr "色収差"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "屈折エッジのRGBプリズム分離"
+
+msgid "Specular Edge Highlight"
+msgstr "スペキュラーエッジハイライト"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "輪郭に沿った鮮明なガラス光沢"
+
+msgid "Background Saturation"
+msgstr "背景の彩度"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "ウィンドウ背後の色彩を強調または緩和"
+
+msgid "Touch Glow (Cursor)"
+msgstr "タッチグロー（カーソル）"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "マウスポインターに追従する動的な発光"
+
+msgid "GTK & System Integration"
+msgstr "GTK・システム統合"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "拡張機能と連動してGTK3/GTK4の透過テーマを管理します。"
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "透過GTKテーマを自動適用"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "切り替え後はGTKアプリの再起動が必要です"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "光学屈折・GLSLシェーダー"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "無効にすると移動時の残像がないネイティブブラーを使用"
+
+msgid "Reset effect defaults"
+msgstr "初期設定に戻す"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "すべての光学スライダーをSoft Light Glassの初期値に戻します"
+
+msgid "Reset"
+msgstr "リセット"

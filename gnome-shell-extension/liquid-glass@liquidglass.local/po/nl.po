@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "Optisch effect (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "Pas vervorming, vervaging en reflecties op vensters in realtime aan."
+
+msgid "Edge Refraction"
+msgstr "Randbreking"
+
+msgid "Curved lens distortion around window edges"
+msgstr "Gebogen lensvervorming langs vensterranden"
+
+msgid "Soft Blur"
+msgstr "Zachte vervaging"
+
+msgid "Blur intensity behind the glass"
+msgstr "Intensiteit van de vervaging achter het glas"
+
+msgid "Chromatic Aberration"
+msgstr "Chromatische aberratie"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "Prismatische RGB-scheiding op gebroken randen"
+
+msgid "Specular Edge Highlight"
+msgstr "Glanzende randaccentuering"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "Scherpe lichtgevende glascontour langs randen"
+
+msgid "Background Saturation"
+msgstr "Achtergrondverzadiging"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "Versterk of verzacht kleuren achter het venster"
+
+msgid "Touch Glow (Cursor)"
+msgstr "Touch Glow (Cursor)"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "Dynamische gloed die de muisaanwijzer volgt"
+
+msgid "GTK & System Integration"
+msgstr "GTK- en systeemintegratie"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "Beheert GTK3/GTK4-transparantie samen met de extensie."
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "Transparant GTK-thema automatisch toepassen"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "Vereist het opnieuw openen van GTK-apps na wijziging"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "Optische breking en GLSL-shader"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "Schakel uit voor native vervaging zonder bewegingssporen"
+
+msgid "Reset effect defaults"
+msgstr "Standaardwaarden herstellen"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "Zet alle optische schuifregelaars terug naar Soft Light Glass"
+
+msgid "Reset"
+msgstr "Herstellen"

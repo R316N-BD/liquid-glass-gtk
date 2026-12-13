@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: zh_CN\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "光学效果 (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "实时调整窗口的折射、模糊和反光效果。"
+
+msgid "Edge Refraction"
+msgstr "边缘折射"
+
+msgid "Curved lens distortion around window edges"
+msgstr "窗口边缘的曲面透镜畸变效果"
+
+msgid "Soft Blur"
+msgstr "柔和模糊"
+
+msgid "Blur intensity behind the glass"
+msgstr "玻璃背后的模糊强度"
+
+msgid "Chromatic Aberration"
+msgstr "色散效果"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "折射边缘处的 RGB 棱镜色散"
+
+msgid "Specular Edge Highlight"
+msgstr "边缘高光"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "沿边框呈现晶莹明亮的玻璃轮廓"
+
+msgid "Background Saturation"
+msgstr "背景饱和度"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "增强或柔和窗口背后的色彩"
+
+msgid "Touch Glow (Cursor)"
+msgstr "光标触控光晕"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "跟随鼠标指针的动态光晕"
+
+msgid "GTK & System Integration"
+msgstr "GTK 与系统集成"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "随扩展同步管理 GTK3/GTK4 透明主题。"
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "自动应用透明 GTK 主题"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "切换后需关闭并重新打开 GTK 应用"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "光学折射与 GLSL 着色器"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "关闭后使用无拖动残影的原生模糊"
+
+msgid "Reset effect defaults"
+msgstr "恢复默认效果"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "将所有光学滑块恢复为 Soft Light Glass 默认值"
+
+msgid "Reset"
+msgstr "重置"

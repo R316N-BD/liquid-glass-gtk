@@ -1,0 +1,673 @@
+/* ==========================================================================
+   Liquid Glass — GNOME Shell Stylesheet (loaded/unloaded with the extension)
+   Clean transparency + subtle borders + white text across Top Bar,
+   Quick Settings, Calendar/Notifications, Dock (Dash), and App Grid.
+   ========================================================================== */
+
+/* --- Top Bar --- */
+#panel {
+  background-color: rgba(16, 20, 28, 0.10);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.24);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+#panel .panel-button,
+#panel .panel-button StLabel {
+  color: #ffffff;
+}
+
+#panel .panel-button.clock-display:hover,
+#panel .panel-button.clock-display:active,
+#panel .panel-button.clock-display:checked {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+#panel .panel-button:not(.clock-display):hover,
+#panel .panel-button:not(.clock-display):active,
+#panel .panel-button:not(.clock-display):checked,
+#panel .panel-button.clock-display:hover .clock,
+#panel .panel-button.clock-display:active .clock,
+#panel .panel-button.clock-display:checked .clock {
+  background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+#panel .panel-button:not(.clock-display):focus,
+#panel .panel-button.clock-display:focus .clock {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+/* --- Quick Settings, Calendar & Panel Menus --- */
+.popup-menu-boxpointer,
+.candidate-popup-boxpointer {
+  -arrow-background-color: transparent;
+  -arrow-border-color: transparent;
+  -arrow-border-width: 0px;
+}
+
+.popup-menu-content,
+.datemenu-popover,
+.quick-settings,
+#calendarArea,
+.datemenu-calendar-column,
+.datemenu-displays-box {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.popup-menu-content,
+.datemenu-popover {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.popup-sub-menu {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.datemenu-calendar-column {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.message-list,
+.calendar,
+.datemenu-today-button,
+.world-clocks-button,
+.weather-button,
+.events-button {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.datemenu-today-button:hover,
+.world-clocks-button:hover,
+.weather-button:hover,
+.events-button:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.calendar .calendar-day-heading,
+.calendar .calendar-day {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.calendar .calendar-month-header .calendar-month-label {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.events-section-title,
+.popup-menu-content StLabel,
+.quick-settings StLabel,
+.quick-toggle StLabel,
+.quick-toggle-menu StLabel,
+.message-list StLabel,
+.message .message-header .message-title,
+.message .message-body,
+.calendar StLabel {
+  color: #ffffff;
+}
+
+.calendar .calendar-day:hover,
+.calendar .calendar-month-header .pager-button:hover,
+.message-list .message-list-clear-button:hover,
+.message .message-header .message-close-button:hover,
+.message .message-header .message-expand-button:hover,
+.message-notification-group .message-collapse-button:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.calendar .calendar-day.calendar-today {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.calendar .calendar-day-with-events {
+  color: #ffffff;
+}
+
+.quick-toggle,
+.quick-menu-toggle .quick-toggle,
+.quick-menu-toggle .quick-toggle-arrow,
+.icon-button,
+.message-list .message-list-clear-button,
+.message .message-header .message-close-button,
+.message .message-header .message-expand-button,
+.message-notification-group .message-collapse-button,
+.calendar .calendar-month-header .pager-button {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.quick-toggle:hover,
+.icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.quick-toggle:focus,
+.icon-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+.quick-toggle:checked,
+.quick-menu-toggle .quick-toggle:checked {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.message {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: none;
+  transition-duration: 180ms;
+}
+
+.message-notification-group.collapsed .message {
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow: none;
+}
+
+/* --- Dock (Dash), Search and App Grid --- */
+#overviewGroup {
+  background-color: transparent;
+}
+
+#dash .dash-background {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.dash-label {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.search-entry {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.search-entry:focus,
+.search-entry:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.40);
+}
+
+.search-section-content {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.list-search-result:hover,
+.list-search-result:focus {
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.overview-tile,
+#dash .dash-item-container .overview-tile,
+#dash .dash-item-container .show-apps .overview-icon,
+#dash .dash-item-container .overview-tile .overview-icon {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.app-folder,
+.app-well-app.app-folder {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.app-folder-dialog {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.app-folder:hover,
+.overview-tile:hover,
+.overview-tile:focus,
+.overview-tile:selected,
+#dash .dash-item-container .show-apps:hover .overview-icon,
+#dash .dash-item-container .show-apps:checked .overview-icon,
+.app-well-app:hover .overview-icon,
+.app-well-app:focus .overview-icon,
+.app-well-app:selected .overview-icon {
+  background-color: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.20);
+}
+
+.overview-tile StLabel,
+.app-well-app StLabel,
+.overview-icon StLabel {
+  color: #ffffff;
+}
+
+.page-navigation-arrow {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.page-navigation-arrow:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* --- Notifications, OSD, Switchers, Screenshot UI and Lock Screen --- */
+.notification-banner {
+  background-color: transparent;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.osd-window,
+.osd-monitor-label,
+.pad-osd-window,
+.switcher-list,
+.workspace-switcher,
+.screenshot-ui-panel {
+  background-color: transparent;
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.modal-dialog,
+.prompt-dialog,
+.end-session-dialog,
+.access-dialog,
+.audio-device-selection-dialog,
+.close-dialog {
+  background-color: rgba(18, 22, 32, 0.16);
+  border-color: transparent;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.unlock-dialog {
+  background-color: rgba(18, 22, 32, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.54),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.prompt-dialog-password-entry {
+  background-color: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-linked-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-linked-button:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+.modal-dialog .modal-dialog-linked-button:active {
+  background-color: rgba(255, 255, 255, 0.30);
+}
+
+.modal-dialog .modal-dialog-linked-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+.switcher-list .item-box:selected,
+.switcher-list .item-box:outlined,
+.ws-switcher-indicator:active {
+  background-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.screenshot-ui-type-button,
+.screenshot-ui-show-pointer-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.screenshot-ui-type-button:checked,
+.screenshot-ui-show-pointer-button:checked {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.modal-dialog StLabel,
+.prompt-dialog StLabel,
+.end-session-dialog StLabel,
+.access-dialog StLabel,
+.close-dialog StLabel,
+.unlock-dialog StLabel,
+.switcher-list StLabel,
+.screenshot-ui-panel StLabel,
+.run-dialog StLabel,
+#LookingGlassDialog StLabel {
+  color: #ffffff;
+}
+
+/* --- Quick Settings submenus, Sliders, Run Dialog (Alt+F2) and Looking Glass --- */
+.quick-toggle-menu {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.quick-slider .slider {
+  -barlevel-background-color: rgba(255, 255, 255, 0.20);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.82);
+  -slider-handle-border-color: #ffffff;
+}
+
+.run-dialog,
+#LookingGlassDialog {
+  background-color: rgba(18, 22, 32, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+}
+
+.run-dialog .run-dialog-entry {
+  background-color: rgba(0, 0, 0, 0.24);
+  border-color: rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+}
+
+.window-close {
+  background-color: rgba(18, 22, 32, 0.48);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.36);
+}
+
+.window-close:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+.window-close:active {
+  background-color: rgba(255, 255, 255, 0.30);
+}
+
+/* --- Residual Shell 51 Surfaces (CSS-only where native blur is unsafe/unneeded) --- */
+#keyboard {
+  background-color: rgba(16, 20, 28, 0.56);
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+#keyboard .keyboard-key {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+#keyboard .keyboard-key:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+#keyboard .keyboard-key:active {
+  background-color: rgba(255, 255, 255, 0.36);
+}
+
+.workspace-thumbnails {
+  background-color: rgba(18, 22, 32, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.candidate-popup-content {
+  background-color: rgba(18, 22, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.button.destructive-action,
+.modal-dialog-linked-button.destructive-action {
+  background-color: rgba(224, 27, 36, 0.54);
+  border: 1px solid rgba(255, 130, 120, 0.55);
+  color: #ffffff;
+}
+
+.button.destructive-action:hover,
+.modal-dialog-linked-button.destructive-action:hover {
+  background-color: rgba(224, 27, 36, 0.68);
+}
+
+.button.destructive-action:active,
+.modal-dialog-linked-button.destructive-action:active {
+  background-color: rgba(224, 27, 36, 0.78);
+}
+
+/* --- Phase 19 (Batch 4): GNOME Shell 51 Parity & Residual Surfaces --- */
+.quick-toggle-has-menu .quick-toggle,
+.quick-toggle-has-menu .quick-toggle-menu-button {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.quick-toggle-has-menu .quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.quick-toggle-has-menu .quick-toggle:active,
+.quick-toggle-has-menu .quick-toggle-menu-button:active {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+.quick-toggle-has-menu .quick-toggle:focus,
+.quick-toggle-has-menu .quick-toggle-menu-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+.quick-toggle-has-menu .quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.quick-toggle-has-menu .quick-toggle-separator {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.modal-dialog .modal-dialog-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.modal-dialog .modal-dialog-button:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.modal-dialog .modal-dialog-button:active {
+  background-color: rgba(255, 255, 255, 0.30);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action,
+.modal-dialog .modal-dialog-button.destructive-action {
+  background-color: rgba(224, 27, 36, 0.54);
+  border: 1px solid rgba(255, 130, 120, 0.55);
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action:hover,
+.modal-dialog .modal-dialog-button.destructive-action:hover {
+  background-color: rgba(224, 27, 36, 0.68);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action:active,
+.modal-dialog .modal-dialog-button.destructive-action:active {
+  background-color: rgba(224, 27, 36, 0.78);
+}
+
+.popup-menu-item {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.popup-menu-item:hover,
+.popup-menu-item:active {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.popup-menu-item:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.popup-menu-item:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.82);
+}
+
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.toggle-switch {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.toggle-switch:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+.toggle-switch:checked {
+  background-color: rgba(120, 174, 237, 0.85);
+}
+
+.toggle-switch .handle {
+  background-color: #ffffff;
+}
+
+.notification-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.notification-button:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+.media-message {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.message-media-control {
+  color: #ffffff;
+}
+
+.message-media-control:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.message-media-control:active {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+.window-caption,
+.resize-popup,
+.screenshot-ui-tooltip,
+.rename-folder-popup {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.tile-preview {
+  background-color: rgba(120, 174, 237, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.36);
+}
+
+.grid-search-result {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.grid-search-result:hover,
+.grid-search-result:focus,
+.grid-search-result:selected {
+  background-color: rgba(255, 255, 255, 0.10);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+.screenshot-ui-capture-button,
+.screenshot-ui-close-button,
+.screenshot-ui-shot-cast-button {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.screenshot-ui-capture-button:hover,
+.screenshot-ui-close-button:hover,
+.screenshot-ui-shot-cast-button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.screenshot-ui-capture-button:checked,
+.screenshot-ui-close-button:checked,
+.screenshot-ui-shot-cast-button:checked {
+  background-color: rgba(255, 255, 255, 0.30);
+  border-color: rgba(255, 255, 255, 0.55);
+}
+
+.unlock-dialog-clock {
+  color: #ffffff;
+}
+
+.unlock-dialog-notifications-container {
+  background-color: rgba(18, 22, 32, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}

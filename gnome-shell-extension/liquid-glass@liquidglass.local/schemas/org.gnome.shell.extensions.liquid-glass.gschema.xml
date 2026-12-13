@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.liquid-glass" path="/org/gnome/shell/extensions/liquid-glass/">
+    <key name="refraction" type="d">
+      <default>24.0</default>
+      <range min="0.0" max="45.0"/>
+      <summary>Edge refraction strength</summary>
+      <description>Controls how much the background distorts near window borders.</description>
+    </key>
+    <key name="blur-radius" type="d">
+      <default>10.0</default>
+      <range min="0.0" max="24.0"/>
+      <summary>Soft blur radius</summary>
+      <description>Intensity of the smooth blur behind the glass.</description>
+    </key>
+    <key name="chromatic-aberration" type="d">
+      <default>0.24</default>
+      <range min="0.0" max="0.60"/>
+      <summary>Chromatic aberration</summary>
+      <description>Prismatic RGB channel separation along refracted edges.</description>
+    </key>
+    <key name="specular-intensity" type="d">
+      <default>0.34</default>
+      <range min="0.0" max="0.60"/>
+      <summary>Specular edge highlight</summary>
+      <description>Intensity of the luminous glass border contour.</description>
+    </key>
+    <key name="saturation" type="d">
+      <default>1.18</default>
+      <range min="0.80" max="1.60"/>
+      <summary>Background saturation</summary>
+      <description>Preserves or enhances colors behind the glass.</description>
+    </key>
+    <key name="touch-glow" type="d">
+      <default>0.09</default>
+      <range min="0.0" max="0.30"/>
+      <summary>Touch Glow (cursor)</summary>
+      <description>Soft illumination following the mouse pointer.</description>
+    </key>
+    <key name="adaptive-contrast" type="d">
+      <default>0.0</default>
+      <range min="0.0" max="1.0"/>
+      <summary>Adaptive contrast protection</summary>
+      <description>Adjusts glass scrim intensity per region to preserve WCAG text legibility (0.0 disables adaptive scrim).</description>
+    </key>
+    <key name="manage-gtk-theme" type="b">
+      <default>true</default>
+      <summary>Apply transparent GTK theme automatically</summary>
+      <description>Keeps the translucent GTK3/GTK4 CSS active while the extension is enabled.</description>
+    </key>
+    <key name="use-experimental-refraction" type="b">
+      <default>true</default>
+      <summary>Optical refraction and GLSL shader</summary>
+      <description>Uses the native C + GLSL shader (refraction, Dual Kawase blur, chromatic aberration, and Touch Glow).</description>
+    </key>
+    <key name="reduced-transparency" type="b">
+      <default>false</default>
+      <summary>Reduce transparency</summary>
+      <description>Strengthens surface contrast and disables edge refraction for calmer, higher-contrast glass.</description>
+    </key>
+  </schema>
+</schemalist>

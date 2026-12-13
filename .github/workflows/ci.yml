@@ -1,0 +1,98 @@
+name: CI (Arch Linux)
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-24.04
+    container:
+      image: archlinux:base
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Update system and install dependencies
+      run: |
+        pacman -Syu --noconfirm --needed \
+          base-devel \
+          git \
+          meson \
+          ninja \
+          pkgconf \
+          gobject-introspection \
+          gettext \
+          glib2 \
+          mutter \
+          libepoxy \
+          mesa \
+          nodejs \
+          python \
+          python-gobject \
+          gtk3 \
+          gtk4 \
+          libadwaita \
+          xorg-server-xvfb
+
+    - name: Build native C/GLSL module & GIR typelib
+      run: ./native-effect/build.sh
+
+    - name: Run native C & headless GLSL shader tests
+      env:
+        LIBGL_ALWAYS_SOFTWARE: "1"
+        EGL_PLATFORM: surfaceless
+      run: meson test -C native-effect/build --verbose
+
+    - name: Validate GNOME Shell extension JS, schemas & metadata
+      run: |
+        node --check gnome-shell-extension/liquid-glass@liquidglass.local/extension.js
+        node --check gnome-shell-extension/liquid-glass@liquidglass.local/prefs.js
+        for f in gnome-shell-extension/liquid-glass@liquidglass.local/modules/*.js; do
+          node --check "$f"
+        done
+        glib-compile-schemas --strict gnome-shell-extension/liquid-glass@liquidglass.local/schemas
+        python3 -m json.tool gnome-shell-extension/liquid-glass@liquidglass.local/metadata.json > /dev/null
+
+    - name: Validate GTK 4 & GTK 3 CSS (0 parse errors)
+      run: |
+        xvfb-run -a python3 - <<'EOF'
+        import sys
+        import gi
+        gi.require_version("Gtk", "4.0")
+        from gi.repository import Gtk
+
+        errors = []
+        provider = Gtk.CssProvider()
+        provider.connect("parsing-error", lambda _p, sec, err: errors.append(f"{sec}: {err.message}"))
+        provider.load_from_path("gtk-4.0/gtk.css")
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            sys.exit(1)
+        print("gtk4_parse_errors=0")
+        EOF
+
+        xvfb-run -a python3 - <<'EOF'
+        import sys
+        import gi
+        gi.require_version("Gtk", "3.0")
+        from gi.repository import Gtk
+
+        errors = []
+        provider = Gtk.CssProvider()
+        provider.connect("parsing-error", lambda _p, sec, err: errors.append(f"{sec}: {err.message}"))
+        provider.load_from_path("gtk-3.0/gtk.css")
+        if errors:
+            print("\n".join(errors), file=sys.stderr)
+            sys.exit(1)
+        print("gtk3_parse_errors=0")
+        EOF
+
+    - name: Validate shell scripts & Python profiler
+      run: |
+        bash -n install.sh uninstall.sh native-effect/build.sh \
+          gdm-glass/install-gdm.sh gdm-glass/restore-gdm.sh \
+          gdm-glass/setup-auto-sync.sh gdm-glass/remove-auto-sync.sh
+        python3 -m py_compile tools/lg-profiler.py

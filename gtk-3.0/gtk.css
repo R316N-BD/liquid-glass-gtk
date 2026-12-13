@@ -1,0 +1,438 @@
+/* ==========================================================================
+   Liquid Glass GTK3 Theme — Pure Transparent + White Text
+   No white haze on backgrounds; transparent windows & panels showing the
+   optical shader with crisp white text and original colored icons.
+   ========================================================================== */
+
+@define-color theme_bg_color transparent;
+@define-color theme_fg_color #ffffff;
+@define-color theme_base_color transparent;
+@define-color theme_text_color #ffffff;
+@define-color theme_selected_bg_color rgba(255, 255, 255, 0.16);
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders rgba(255, 255, 255, 0.20);
+
+window,
+label,
+entry,
+textview,
+treeview,
+row,
+button,
+headerbar,
+popover,
+menuitem,
+.dim-label,
+.subtitle,
+.caption,
+entry placeholder {
+  color: #ffffff;
+  opacity: 0.88;
+}
+
+window.background,
+window.csd,
+window.background:backdrop,
+window.csd:backdrop,
+headerbar,
+.titlebar,
+headerbar:backdrop,
+.titlebar:backdrop,
+scrolledwindow,
+viewport,
+stack,
+notebook > stack,
+treeview.view,
+.view,
+iconview,
+placessidebar,
+.sidebar,
+dialog,
+messagedialog {
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+headerbar,
+.titlebar {
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+  transition:
+    opacity 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+headerbar:backdrop,
+.titlebar:backdrop {
+  opacity: 0.84;
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+dialog,
+messagedialog {
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.52),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+placessidebar,
+.sidebar {
+  box-shadow: inset -1px 0 0 0 rgba(255, 255, 255, 0.12);
+}
+
+/* --- Buttons --- */
+button {
+  background-color: rgba(255, 255, 255, 0.08);
+  background-image: none;
+  color: @theme_fg_color;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+button:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+button:active,
+button:checked {
+  background-color: rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.58);
+}
+
+button.flat {
+  background-color: transparent;
+  background-image: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+button.flat:hover {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* --- Entries --- */
+entry {
+  background-color: rgba(0, 0, 0, 0.20);
+  color: @theme_text_color;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow: none;
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+entry:focus {
+  background-color: rgba(0, 0, 0, 0.30);
+  border-color: rgba(255, 255, 255, 0.62);
+}
+
+/* --- Menus, Popovers and Tooltips --- */
+popover,
+menu,
+.menu {
+  background-color: rgba(18, 22, 30, 0.28);
+  background-image: none;
+  color: @theme_fg_color;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+  transition:
+    background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+menuitem {
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+menuitem:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+tooltip {
+  background-color: rgba(18, 22, 30, 0.88);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 6px 18px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+/* --- Lists & Tabs --- */
+row {
+  transition: background-color 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+treeview.view:selected,
+row:selected {
+  background-color: @theme_selected_bg_color;
+  color: @theme_selected_fg_color;
+}
+
+notebook > header {
+  background-color: transparent;
+  border-bottom-color: rgba(255, 255, 255, 0.16);
+}
+
+notebook > header tab:checked {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* --- Switch & Scrollbar --- */
+switch {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+  transition:
+    background-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+switch:checked {
+  background-color: rgba(255, 255, 255, 0.42);
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+scrollbar slider {
+  background-color: rgba(255, 255, 255, 0.28);
+  transition: background-color 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+scrollbar slider:hover {
+  background-color: rgba(255, 255, 255, 0.50);
+}
+
+/* --- Additional Controls and Surfaces (GTK3) --- */
+combobox button {
+  background-color: transparent;
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.24);
+}
+
+scale trough {
+  background-color: rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
+}
+
+scale highlight {
+  background-color: rgba(255, 255, 255, 0.72);
+}
+
+progressbar trough {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+progressbar progress {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+spinner {
+  color: #ffffff;
+}
+
+infobar,
+searchbar,
+actionbar {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+checkbutton check,
+radiobutton radio {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.44);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.40);
+  color: #ffffff;
+}
+
+checkbutton check:checked,
+radiobutton radio:checked {
+  background-color: rgba(255, 255, 255, 0.85);
+  border-color: #ffffff;
+  color: #0b0f17;
+}
+
+.keycap {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+filechooser,
+pathbar,
+shortcuts-window {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+spinbutton,
+calendar,
+statusbar,
+assistant {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+levelbar trough {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+levelbar block.filled {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+/* --- Phase 08: Keyboard Focus, Disabled, Indeterminate, Drop & Legacy Dialogs --- */
+frame > border {
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+
+menubar {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  box-shadow: inset 0 -1px 0 0 rgba(255, 255, 255, 0.14);
+}
+
+menubar > menuitem:hover,
+menubar > menuitem:selected {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+aboutdialog,
+colorchooser,
+fontchooser,
+appchooser {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+button:focus,
+row:focus,
+switch:focus,
+checkbutton:focus check,
+radiobutton:focus radio,
+notebook > header tab:focus {
+  outline-color: rgba(255, 255, 255, 0.82);
+  outline-style: solid;
+  outline-width: 2px;
+  border-color: rgba(255, 255, 255, 0.72);
+}
+
+button:disabled,
+entry:disabled,
+switch:disabled,
+checkbutton:disabled check,
+radiobutton:disabled radio,
+scale:disabled,
+spinbutton:disabled,
+row:disabled {
+  opacity: 0.58;
+}
+
+checkbutton check:indeterminate,
+radiobutton radio:indeterminate {
+  background-color: rgba(255, 255, 255, 0.55);
+  border-color: #ffffff;
+  color: #0b0f17;
+}
+
+*:drop(active) {
+  outline-color: rgba(255, 255, 255, 0.85);
+  outline-style: dashed;
+  outline-width: 2px;
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+/* --- OSD & Destructive Actions (Batch 1) --- */
+.osd {
+  background-color: rgba(14, 18, 26, 0.62);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+button.destructive-action {
+  background-color: rgba(224, 27, 36, 0.54);
+  border-color: rgba(255, 130, 120, 0.55);
+  color: #ffffff;
+}
+
+button.destructive-action:hover {
+  background-color: rgba(224, 27, 36, 0.68);
+}
+
+button.destructive-action:active {
+  background-color: rgba(224, 27, 36, 0.78);
+}
+
+/* --- Phase 17: Clean Header Bars --- */
+headerbar button:not(.suggested-action):not(.destructive-action) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+headerbar .linked > button:not(.suggested-action):not(.destructive-action) {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.20);
+}
+
+headerbar button:not(.suggested-action):not(.destructive-action):hover {
+  background-color: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+headerbar button:not(.suggested-action):not(.destructive-action):active,
+headerbar button:not(.suggested-action):not(.destructive-action):checked {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+/* --- Smoked Translucent Glass for Text Editors & Terminals --- */
+textview,
+textview text,
+vte-terminal {
+  background-color: rgba(16, 20, 28, 0.72);
+  color: #ffffff;
+}
+
+terminal-window,
+terminal-window headerbar,
+.terminal-window,
+.terminal-window headerbar {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+/* --- Phase 19 (Batch 7): GTK 3 Residual Widgets --- */
+toolbar {
+  background-color: rgba(16, 20, 28, 0.24);
+  border-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.app-notification {
+  background-color: rgba(18, 24, 36, 0.68);
+  border-color: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+paned > separator {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+expander title {
+  color: #ffffff;
+}
+
+expander title:hover {
+  background-color: rgba(255, 255, 255, 0.08);
+}

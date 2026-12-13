@@ -1,0 +1,18 @@
+# Local assistant / engineering protocol & backups (never commit)
+GEMINI.md
+.backups/
+
+# Build & compiled artifacts (rebuilt by ./install.sh / ./native-effect/build.sh)
+native-effect/build/
+gnome-shell-extension/liquid-glass@liquidglass.local/lib/
+gnome-shell-extension/liquid-glass@liquidglass.local/locale/
+gnome-shell-extension/liquid-glass@liquidglass.local/schemas/gschemas.compiled
+gnome-shell-extension/liquid-glass@liquidglass.local/gtk-theme
+
+# Temporary, log, backup & Python bytecode files
+*.bak
+*.tmp
+*.log
+__pycache__/
+*.pyc
+.DS_Store

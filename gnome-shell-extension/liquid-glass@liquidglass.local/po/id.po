@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: id\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "Efek Optik (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "Atur distorsi, buram, dan pantulan pada jendela secara langsung."
+
+msgid "Edge Refraction"
+msgstr "Refraksi Tepi"
+
+msgid "Curved lens distortion around window edges"
+msgstr "Distorsi lensa melengkung di sekitar tepi jendela"
+
+msgid "Soft Blur"
+msgstr "Buram Lembut"
+
+msgid "Blur intensity behind the glass"
+msgstr "Intensitas buram di balik kaca"
+
+msgid "Chromatic Aberration"
+msgstr "Aberasi Kromatik"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "Pemisahan RGB prismatik pada tepi yang dibiaskan"
+
+msgid "Specular Edge Highlight"
+msgstr "Sorotan Tepi Spekular"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "Garis tepi kaca bercahaya yang tajam"
+
+msgid "Background Saturation"
+msgstr "Saturasi Latar Belakang"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "Perkuat atau lembutkan warna di balik jendela"
+
+msgid "Touch Glow (Cursor)"
+msgstr "Touch Glow (Kursor)"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "Cahaya dinamis yang mengikuti penunjuk tetikus"
+
+msgid "GTK & System Integration"
+msgstr "Integrasi GTK & Sistem"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "Mengelola transparansi GTK3/GTK4 bersama ekstensi."
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "Terapkan tema GTK transparan secara otomatis"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "Perlu menutup dan membuka ulang aplikasi GTK setelah diubah"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "Refraksi optik & shader GLSL"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "Nonaktifkan untuk buram bawaan tanpa jejak gerak"
+
+msgid "Reset effect defaults"
+msgstr "Atur ulang bawaan efek"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "Kembalikan semua penggeser optik ke bawaan Soft Light Glass"
+
+msgid "Reset"
+msgstr "Atur Ulang"

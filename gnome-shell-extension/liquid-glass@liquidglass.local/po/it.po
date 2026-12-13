@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: it\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "Effetto Ottico (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "Regola in tempo reale distorsione, sfocatura e riflessi sulle finestre."
+
+msgid "Edge Refraction"
+msgstr "Rifrazione ai bordi"
+
+msgid "Curved lens distortion around window edges"
+msgstr "Distorsione a lente curva lungo i bordi della finestra"
+
+msgid "Soft Blur"
+msgstr "Sfocatura morbida"
+
+msgid "Blur intensity behind the glass"
+msgstr "Intensità della sfocatura dietro il vetro"
+
+msgid "Chromatic Aberration"
+msgstr "Aberrazione cromatica"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "Separazione prismatica RGB sui bordi rifratti"
+
+msgid "Specular Edge Highlight"
+msgstr "Riflesso speculare del bordo"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "Contorno luminoso cristallino lungo i bordi"
+
+msgid "Background Saturation"
+msgstr "Saturazione dello sfondo"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "Esalta o attenua i colori dietro la finestra"
+
+msgid "Touch Glow (Cursor)"
+msgstr "Touch Glow (Cursore)"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "Bagliore dinamico che segue il puntatore del mouse"
+
+msgid "GTK & System Integration"
+msgstr "Integrazione GTK e Sistema"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "Gestisce la trasparenza GTK3/GTK4 insieme all'estensione."
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "Applica automaticamente il tema GTK trasparente"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "Richiede di chiudere e riaprire le app GTK dopo la modifica"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "Rifrazione ottica e shader GLSL"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "Disattiva per usare la sfocatura nativa senza scie"
+
+msgid "Reset effect defaults"
+msgstr "Ripristina valori predefiniti"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "Ripristina tutti i controlli ottici al profilo Soft Light Glass"
+
+msgid "Reset"
+msgstr "Ripristina"

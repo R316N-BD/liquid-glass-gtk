@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=X-GNOME-Metatheme
+Name=LiquidGlass
+Comment=GTK3/GTK4 Liquid Glass theme (translucent glass with specular highlights)
+Encoding=UTF-8
+
+[X-GNOME-Metatheme]
+GtkTheme=LiquidGlass
+MetacityTheme=LiquidGlass
+IconTheme=Adwaita
+CursorTheme=Adwaita
+ButtonLayout=close,minimize,maximize:menu

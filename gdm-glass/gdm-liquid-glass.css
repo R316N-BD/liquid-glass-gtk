@@ -1,0 +1,544 @@
+/* ==========================================================================
+   Liquid Glass — GDM Login Screen (Independent gdm-glass/ module)
+   Targets gnome-shell --mode=gdm without user-session extensions or C/Cogl.
+   Preserves native geometry, High Contrast CSS, and PAM authentication flow.
+   ========================================================================== */
+
+/* --- Pre-blurred & diffused backdrop inside compiled GResource --- */
+#lockDialogGroup {
+  background-color: #10141c;
+  background-image: url("resource:///org/gnome/shell/theme/gdm-liquid-glass-bg.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+/* --- Login Top Bar (#panel.login-screen) --- */
+#panel.login-screen {
+  background-color: rgba(16, 20, 28, 0.22);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.20);
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+#panel.login-screen .panel-button,
+#panel.login-screen .panel-button StLabel {
+  color: #ffffff;
+}
+
+#panel.login-screen .panel-button.clock-display:hover,
+#panel.login-screen .panel-button.clock-display:active,
+#panel.login-screen .panel-button.clock-display:checked {
+  background-color: transparent;
+  box-shadow: none;
+}
+
+#panel.login-screen .panel-button:not(.clock-display):hover,
+#panel.login-screen .panel-button:not(.clock-display):active,
+#panel.login-screen .panel-button:not(.clock-display):checked,
+#panel.login-screen .panel-button.clock-display:hover .clock,
+#panel.login-screen .panel-button.clock-display:active .clock,
+#panel.login-screen .panel-button.clock-display:checked .clock {
+  background-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+}
+
+#panel.login-screen .panel-button:not(.clock-display):focus,
+#panel.login-screen .panel-button.clock-display:focus .clock {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+/* --- Main Login Dialog & Typography --- */
+.login-dialog {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.login-dialog .login-dialog-banner,
+.login-dialog .login-dialog-message,
+.login-dialog .login-dialog-message-hint,
+.login-dialog .login-dialog-not-listed-label,
+.login-dialog StLabel {
+  color: #ffffff;
+}
+
+.login-dialog .caps-lock-warning-label,
+.login-dialog .login-dialog-message-warning {
+  color: #f8e45c;
+}
+
+/* --- User Cards, Avatar Containers & Auth Method Items --- */
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item,
+.login-dialog .login-dialog-user-list-item,
+.login-dialog .login-dialog-auth-list-item {
+  background-color: rgba(22, 28, 42, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.40),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:hover,
+.login-dialog .login-dialog-user-list-item:hover,
+.login-dialog .login-dialog-auth-list-item:hover {
+  background-color: rgba(255, 255, 255, 0.16);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:focus,
+.login-dialog-user-list-view .login-dialog-user-list .login-dialog-user-list-item:selected,
+.login-dialog .login-dialog-user-list-item:focus,
+.login-dialog .login-dialog-auth-list-item:focus,
+.login-dialog .login-dialog-user-list-item:selected,
+.login-dialog .login-dialog-auth-list-item:selected {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.56);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.45),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+/* --- Password Entry (Adaptive Contrast Smoked Glass) --- */
+.login-dialog .login-dialog-prompt-entry {
+  background-color: rgba(14, 18, 28, 0.54);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.login-dialog .login-dialog-prompt-entry:focus {
+  background-color: rgba(14, 18, 28, 0.68);
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.44),
+    inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+/* --- Action & Icon Buttons (Next, Cancel, A11y, Switch User, Session List) --- */
+.login-dialog-button.a11y-button,
+.login-dialog-button.cancel-button,
+.login-dialog-button.switch-user-button,
+.login-dialog-button.login-dialog-auth-menu-button,
+.login-dialog-button.login-dialog-session-list-button,
+.login-dialog-not-listed-button {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.login-dialog-button.a11y-button:hover,
+.login-dialog-button.cancel-button:hover,
+.login-dialog-button.switch-user-button:hover,
+.login-dialog-button.login-dialog-auth-menu-button:hover,
+.login-dialog-button.login-dialog-session-list-button:hover,
+.login-dialog-not-listed-button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+}
+
+.login-dialog-button.a11y-button:focus,
+.login-dialog-button.cancel-button:focus,
+.login-dialog-button.switch-user-button:focus,
+.login-dialog-button.login-dialog-auth-menu-button:focus,
+.login-dialog-button.login-dialog-session-list-button:focus,
+.login-dialog-button.next-button:focus,
+.login-dialog-not-listed-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+/* --- Auth Method Popup Menu --- */
+.login-dialog-auth-menu-button-popup {
+  background-color: rgba(18, 22, 32, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* --- Popovers, Menus & Session/DwellClick/Keyboard Popups --- */
+.popup-menu-boxpointer {
+  -arrow-background-color: rgba(18, 24, 36, 0.78);
+  -arrow-border-color: rgba(255, 255, 255, 0.24);
+  -arrow-border-width: 1px;
+}
+
+.popup-menu-content,
+.datemenu-popover,
+.quick-settings {
+  background-color: rgba(18, 24, 36, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.50),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.popup-menu-item {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.popup-menu-item:hover,
+.popup-menu-item:active {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.popup-menu-item:checked {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.popup-menu-item:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.popup-sub-menu {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.popup-separator-menu-item .popup-separator-menu-item-separator {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+.popup-menu-content StLabel,
+.quick-settings StLabel,
+.quick-toggle StLabel,
+.quick-toggle-menu StLabel,
+.message-list StLabel,
+.calendar StLabel {
+  color: #ffffff;
+}
+
+/* --- Notifications & Calendar (dateMenu) --- */
+#calendarArea,
+.datemenu-calendar-column,
+.datemenu-displays-box {
+  background-color: transparent;
+  color: #ffffff;
+}
+
+.datemenu-calendar-column {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.message-list {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.message-list .message-list-placeholder {
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.calendar,
+.datemenu-today-button,
+.events-button,
+.world-clocks-button,
+.weather-button {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.datemenu-today-button:hover,
+.events-button:hover,
+.world-clocks-button:hover,
+.weather-button:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.calendar .calendar-month-header .calendar-month-label {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.calendar .calendar-day-heading,
+.calendar .calendar-day {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+.calendar .calendar-day.calendar-weekend {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.calendar .calendar-day.calendar-other-month {
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.calendar .calendar-day:hover,
+.calendar .calendar-month-header .pager-button:hover,
+.message-list .message-list-clear-button:hover,
+.message .message-header .message-close-button:hover,
+.message .message-header .message-expand-button:hover,
+.message-notification-group .message-collapse-button:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.calendar .calendar-day.calendar-today {
+  background-color: rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  color: #ffffff;
+}
+
+.calendar .calendar-week-number {
+  background-color: rgba(255, 255, 255, 0.10);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.message {
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.message:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.message:second-in-stack,
+.message:lower-in-stack {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+.notification-banner {
+  background-color: rgba(18, 24, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+.notification-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+}
+
+.notification-button:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+}
+
+/* --- Quick Settings, Accessibility Menu (A11yMenuButton) & Power/Shutdown Panel --- */
+.quick-toggle,
+.quick-toggle-has-menu .quick-toggle,
+.quick-toggle-has-menu .quick-toggle-menu-button,
+.icon-button,
+.message-list .message-list-clear-button,
+.message .message-header .message-close-button,
+.message .message-header .message-expand-button,
+.message-notification-group .message-collapse-button,
+.calendar .calendar-month-header .pager-button {
+  background-color: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:hover,
+.icon-button:hover {
+  background-color: rgba(255, 255, 255, 0.20);
+  border-color: rgba(255, 255, 255, 0.36);
+}
+
+.quick-toggle:active,
+.quick-toggle-has-menu .quick-toggle:active,
+.quick-toggle-has-menu .quick-toggle-menu-button:active,
+.icon-button:active {
+  background-color: rgba(255, 255, 255, 0.28);
+}
+
+.quick-toggle:focus,
+.quick-toggle-has-menu .quick-toggle:focus,
+.quick-toggle-has-menu .quick-toggle-menu-button:focus,
+.icon-button:focus,
+.quick-slider .slider-bin:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: rgba(255, 255, 255, 0.28);
+  border-color: rgba(255, 255, 255, 0.56);
+  color: #ffffff;
+}
+
+.quick-toggle-has-menu .quick-toggle-separator {
+  background-color: rgba(255, 255, 255, 0.22);
+}
+
+.quick-toggle-menu {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.quick-toggle-menu .header .icon {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.quick-slider .slider {
+  color: #ffffff;
+  -barlevel-background-color: rgba(255, 255, 255, 0.22);
+  -barlevel-active-background-color: rgba(255, 255, 255, 0.86);
+  -slider-handle-border-color: #ffffff;
+}
+
+.toggle-switch {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.toggle-switch:hover {
+  background-color: rgba(255, 255, 255, 0.26);
+}
+
+.toggle-switch:checked {
+  background-color: rgba(120, 174, 237, 0.85);
+}
+
+.toggle-switch .handle {
+  background-color: #ffffff;
+}
+
+/* --- On-Screen Keyboard (#keyboard) & OSD (.osd-window) --- */
+#keyboard {
+  background-color: rgba(16, 20, 28, 0.68);
+  border-top: 1px solid rgba(255, 255, 255, 0.20);
+  color: #ffffff;
+}
+
+#keyboard .keyboard-key,
+#keyboard .keyboard-key.default-key {
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+#keyboard .keyboard-key:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+#keyboard .keyboard-key:active {
+  background-color: rgba(255, 255, 255, 0.36);
+}
+
+#keyboard .keyboard-key:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.keyboard-subkeys-boxpointer {
+  -arrow-background-color: rgba(18, 24, 36, 0.82);
+  -arrow-border-color: rgba(255, 255, 255, 0.24);
+}
+
+.osd-window {
+  background-color: rgba(18, 24, 36, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #ffffff;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+/* --- Power Off / Restart & Auth Dialogs in GDM --- */
+.modal-dialog,
+.end-session-dialog,
+.prompt-dialog {
+  background-color: rgba(18, 24, 36, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.modal-dialog StLabel,
+.end-session-dialog StLabel,
+.prompt-dialog StLabel {
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button,
+.modal-dialog .modal-dialog-button,
+.modal-dialog .modal-dialog-linked-button {
+  background-color: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:hover,
+.modal-dialog .modal-dialog-button:hover,
+.modal-dialog .modal-dialog-linked-button:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:active,
+.modal-dialog .modal-dialog-button:active,
+.modal-dialog .modal-dialog-linked-button:active {
+  background-color: rgba(255, 255, 255, 0.32);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-button:focus,
+.modal-dialog .modal-dialog-linked-button:focus {
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action,
+.modal-dialog .modal-dialog-button.destructive-action,
+.modal-dialog .modal-dialog-linked-button.destructive-action {
+  background-color: rgba(224, 27, 36, 0.56);
+  border-color: rgba(255, 130, 120, 0.58);
+  color: #ffffff;
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action:hover,
+.modal-dialog .modal-dialog-button.destructive-action:hover,
+.modal-dialog .modal-dialog-linked-button.destructive-action:hover {
+  background-color: rgba(224, 27, 36, 0.72);
+}
+
+.modal-dialog .modal-dialog-button-box .modal-dialog-button.destructive-action:active,
+.modal-dialog .modal-dialog-button.destructive-action:active,
+.modal-dialog .modal-dialog-linked-button.destructive-action:active {
+  background-color: rgba(224, 27, 36, 0.82);
+}
+
+.prompt-dialog .prompt-dialog-password-entry {
+  background-color: rgba(14, 18, 28, 0.58);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.prompt-dialog .prompt-dialog-password-entry:focus {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.85);
+}

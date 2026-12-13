@@ -1,0 +1,21 @@
+{
+  "uuid": "liquid-glass@liquidglass.local",
+  "name": "Liquid Glass (Soft Light Glass)",
+  "description": "Liquid Glass / Soft Light Glass effect with optical refraction, Dual Kawase blur, chromatic aberration, and Touch Glow configurable in Extension Manager.",
+  "settings-schema": "org.gnome.shell.extensions.liquid-glass",
+  "gettext-domain": "liquid-glass",
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ],
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 2
+}

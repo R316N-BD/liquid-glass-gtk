@@ -1,0 +1,78 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Liquid Glass"
+msgstr "Liquid Glass"
+
+msgid "Optical Effect (Soft Light Glass)"
+msgstr "Оптический эффект (Soft Light Glass)"
+
+msgid "Adjust distortion, blur, and reflections on windows in real time."
+msgstr "Настройка искажения, размытия и бликов окон в реальном времени."
+
+msgid "Edge Refraction"
+msgstr "Преломление по краям"
+
+msgid "Curved lens distortion around window edges"
+msgstr "Искажение изогнутой линзы у границ окна"
+
+msgid "Soft Blur"
+msgstr "Мягкое размытие"
+
+msgid "Blur intensity behind the glass"
+msgstr "Интенсивность размытия за стеклом"
+
+msgid "Chromatic Aberration"
+msgstr "Хроматическая аберрация"
+
+msgid "Prismatic RGB separation on refracted edges"
+msgstr "Призматическое разделение RGB на преломлённых краях"
+
+msgid "Specular Edge Highlight"
+msgstr "Зеркальный контур краёв"
+
+msgid "Crisp luminous glass contour along borders"
+msgstr "Чёткий светящийся стеклянный контур по границам"
+
+msgid "Background Saturation"
+msgstr "Насыщенность фона"
+
+msgid "Enhance or soften colors behind the window"
+msgstr "Усиливает или смягчает цвета за окном"
+
+msgid "Touch Glow (Cursor)"
+msgstr "Свечение курсора"
+
+msgid "Dynamic glow following the mouse pointer"
+msgstr "Динамическое свечение, следующее за указателем мыши"
+
+msgid "GTK & System Integration"
+msgstr "Интеграция с GTK и системой"
+
+msgid "Manages GTK3/GTK4 transparency together with the extension."
+msgstr "Управляет прозрачностью GTK3/GTK4 вместе с расширением."
+
+msgid "Apply transparent GTK theme automatically"
+msgstr "Автоматически применять прозрачную тему GTK"
+
+msgid "Requires closing and reopening GTK apps after toggling"
+msgstr "После переключения нужно перезапустить GTK-приложения"
+
+msgid "Optical refraction & GLSL shader"
+msgstr "Оптическое преломление и GLSL-шейдер"
+
+msgid "Disable to use native blur without motion trails"
+msgstr "Отключите для нативного размытия без шлейфов при движении"
+
+msgid "Reset effect defaults"
+msgstr "Сбросить настройки эффекта"
+
+msgid "Restore all optical sliders to Soft Light Glass defaults"
+msgstr "Вернуть все оптические параметры к значениям Soft Light Glass"
+
+msgid "Reset"
+msgstr "Сбросить"
