@@ -10,7 +10,7 @@ jobs:
   build-and-test:
     runs-on: ubuntu-24.04
     container:
-      image: archlinux:base
+      image: ghcr.io/archlinux/archlinux:base
 
     steps:
     - uses: actions/checkout@v4
