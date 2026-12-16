@@ -51,6 +51,53 @@ clean_build_caches() {
   rm -f "${EXT_SRC_DIR}/lib/"*.tmp
 }
 
+
+install_extension() {
+  local stage backup current_target
+
+  stage="$(mktemp -d "${EXT_DEST_DIR}.install.XXXXXX")"
+  backup="${EXT_DEST_DIR}.previous.$$"
+
+  if ! cp -a "${EXT_SRC_DIR}/." "${stage}/"; then
+    rm -rf -- "${stage}"
+    echo "Erro: não foi possível copiar a extensão."
+    return 1
+  fi
+
+  if [ -e "${EXT_DEST_DIR}" ] || [ -L "${EXT_DEST_DIR}" ]; then
+    if [ -L "${EXT_DEST_DIR}" ]; then
+      current_target="$(readlink -f "${EXT_DEST_DIR}" || true)"
+      if [ "${current_target}" != "${EXT_SRC_DIR}" ]; then
+        rm -rf -- "${stage}"
+        echo "Erro: link existente aponta para outro destino. Instalação preservada."
+        return 1
+      fi
+    elif [ -d "${EXT_DEST_DIR}" ] &&
+         grep -Fq "\"uuid\": \"${EXT_UUID}\"" "${EXT_DEST_DIR}/metadata.json"; then
+      :
+    else
+      rm -rf -- "${stage}"
+      echo "Erro: destino existente não pertence à extensão Liquid Glass."
+      return 1
+    fi
+
+    if ! mv -- "${EXT_DEST_DIR}" "${backup}"; then
+      rm -rf -- "${stage}"
+      return 1
+    fi
+  fi
+
+  if mv -- "${stage}" "${EXT_DEST_DIR}"; then
+    [ ! -e "${backup}" ] || rm -rf -- "${backup}"
+    echo "Extensão instalada em diretório físico."
+  else
+    [ ! -e "${backup}" ] || mv -- "${backup}" "${EXT_DEST_DIR}"
+    rm -rf -- "${stage}"
+    echo "Erro ao instalar. Tentativa de restauração realizada."
+    return 1
+  fi
+}
+
 install_theme() {
   if command -v flock >/dev/null 2>&1; then
     exec 8>/tmp/liquid-glass-install.lock
@@ -84,7 +131,7 @@ install_theme() {
 
   # 3. Link theme inside the extension (for auto-sync via prefs) and install extension
   ln -sfn "${REPO_DIR}" "${EXT_SRC_DIR}/gtk-theme"
-  ln -sfn "${EXT_SRC_DIR}" "${EXT_DEST_DIR}"
+  install_extension
 
   # 4. Install GTK3 and GTK4/Libadwaita theme
   if [ -e "${THEMES_DIR}" ] && [ ! -L "${THEMES_DIR}" ]; then
@@ -128,7 +175,18 @@ uninstall_theme() {
   fi
 
   if [ -L "${EXT_DEST_DIR}" ]; then
-    rm -f "${EXT_DEST_DIR}"
+    current_target="$(readlink -f "${EXT_DEST_DIR}" || true)"
+    if [ "${current_target}" = "${EXT_SRC_DIR}" ]; then
+      rm -f -- "${EXT_DEST_DIR}"
+    else
+      echo "Aviso: link de destino diferente; preservado."
+    fi
+  elif [ -d "${EXT_DEST_DIR}" ] &&
+       grep -Fq "\"uuid\": \"${EXT_UUID}\"" "${EXT_DEST_DIR}/metadata.json"; then
+    rm -rf -- "${EXT_DEST_DIR}"
+  elif [ -e "${EXT_DEST_DIR}" ]; then
+    echo "Erro: destino não identificado como Liquid Glass; preservado."
+    return 1
   fi
   if [ -L "${EXT_SRC_DIR}/gtk-theme" ]; then
     rm -f "${EXT_SRC_DIR}/gtk-theme"
