@@ -4,6 +4,16 @@ Chronological history moved out of `WORK_PROGRESS.md` to keep it lean. Newest en
 
 ---
 
+## 2026-12-16 17:12:00 -03 — Shexli 0.2.1 & GNOME Review Guidelines fixes
+- Refactored `modules/gtkThemeSync.js` to use asynchronous `Gio.File` APIs (`query_info_async`, `make_directory_async`, `load_contents_async`, `copy_async`, `move_async`, `delete_async`), added generation + `Gio.Cancellable` concurrency control (`cancelPendingGtkThemeSync()`), and made backup restoration idempotent.
+- Migrated `modules/gdmSync.js` from synchronous `GLib.mkdir_with_parents` / `GLib.file_set_contents` to `ensureDirAsync()` and `replace_contents_async` with `Gio.Cancellable` cleanup in `disable()`.
+- Updated `extension.js` with `_enableGeneration` guard around `_loadNativeEffect()` and added the `unlock-dialog` JSDoc comment above `disable()` (`EGO-M-008`).
+- Moved translation sources out of the extension directory to `po/` at the repository root and updated `install.sh` to compile `po/*.po` into `locale/*/LC_MESSAGES/liquid-glass.mo` (`EGO-P-006`).
+- Updated `metadata.json` (removed deprecated `version`, added `url`, kept `"51"` in `shell-version`) and translated `docs/VIDRO-LIQUIDO.md` to English.
+- Re-ran `shexli 0.2.1`: `0` warnings, `1` error (`EGO-M-004` known false positive for GNOME 51).
+
+---
+
 ## 2026-12-12 20:53:43 -03 — GNOME Shell 51 CSS transparency fixes & AppFolderDialog [T]
 - Confirmed `AppFolderDialog` (`Sistema` opened folder) rendering native `LiquidGlassEffect` cleanly (`[T]`).
 - Updated `stylesheet.css`: `.calendar-day`/`.calendar-day-heading`/`.calendar-month-label`, GNOME 51 `.overview-tile` & `.app-folder`, and `.quick-toggle-menu` (`rgba(255, 255, 255, 0.08)`). `pt_check=clean`.

@@ -1,11 +1,14 @@
 # Work Progress
 
-**Last updated:** 2026-12-13 12:00:50 -03
+**Last updated:** 2026-12-16 17:12:00 -03
 **Overall status:** Multi-GPU / HDR / 4K / High-Refresh-Rate support (`lg-gpu.{h,c}`, `lg-target.{h,c}`, `lg-capture.{h,c}`, `lg-blur.{h,c}`, `liquid-glass-effect.c`, `tools/lg-profiler.py`) built & tested (`build_exit=0`, `meson test` `3/3` passed, `py_compile=ok`); ready for `./install.sh` + logout/login and Git commit.
 **Current task:** Deploy and live-verify Phase 19 + GDM panels + modularized extension.
 **Current step:** Batches 4–7 implemented & statically verified; awaiting user `./install.sh` + `sudo ./gdm-glass/install-gdm.sh` + logout/login.
 
 ## Completed in this session
+- **Shexli & EGO Review Guidelines Fixes (2026-12-16):**
+  - Migrated `modules/gtkThemeSync.js` and `modules/gdmSync.js` to async `Gio.File` I/O with `Gio.Cancellable` and generation guards; added `_enableGeneration` and `unlock-dialog` JSDoc above `disable()` in `extension.js`.
+  - Moved `po/` to the repository root, updated `install.sh` `.mo` compilation, cleaned `metadata.json` (`url` added, deprecated `version` removed), and translated `docs/VIDRO-LIQUIDO.md` to English (`shexli 0.2.1`: `0` warnings, `1` known `EGO-M-004` false positive for GNOME 51).
 - **Backup (`16.0`):** Created `.backups/pre-phase16/` (`native-effect/`, `gnome-shell-extension/`, `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css`).
 - **Native Modularization & Fixes (`16.1`–`16.3`):**
   - Split `native-effect/liquid-glass-effect.c` into `lg-target.{h,c}`, `lg-blur.{h,c}`, `lg-capture.{h,c}`, `lg-shaders.h`, and `liquid-glass-effect.{h,c}` with `LiquidGlassProfile` (`WINDOW`, `POPOVER`, `PANEL`, `MODAL`, `OSD`), `set_profile`, `invalidate`, and `release_resources`.

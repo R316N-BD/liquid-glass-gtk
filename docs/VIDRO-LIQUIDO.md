@@ -1,153 +1,153 @@
-# Vidro Líquido: como funciona
+# Liquid Glass: How It Works
 
-Este documento descreve o efeito com o `lg-shaders.h` corrigido. As partes sobre captura, ordem de pintura e tema vêm de trechos dos outros arquivos, não dos arquivos completos.
+This document describes the effect with the fixed `lg-shaders.h`. The parts about capture, paint order, and theming come from excerpts of the other files rather than the full files.
 
-## 1. O caminho da luz
+## 1. The Light Path
 
 ```
-fundo atrás da janela
-  → captura na GPU
-  → desfoque Dual Kawase
-  → lente nas bordas (Snell + dispersão)
-  → difusão dentro do vidro + brilho do cursor
-  → proteção de contraste
-  → reflexo na superfície
-  → conteúdo da janela, pintado por cima
+background behind the window
+  → GPU capture
+  → Dual Kawase blur
+  → edge lens (Snell + dispersion)
+  → in-glass diffusion + cursor glow
+  → contrast protection
+  → surface reflection
+  → window contents, painted on top
 ```
 
-| Arquivo | Papel |
+| File | Role |
 |---|---|
-| `native-effect/lg-capture.c` | Copia o que está atrás da janela |
-| `native-effect/lg-blur.c` | Executa as passagens de desfoque |
-| `native-effect/lg-shaders.h` | Toda a óptica (GLSL em macros C) |
-| `native-effect/liquid-glass-effect.c` | Uniforms, perfis, padrões e ordem de pintura |
-| `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css` | Deixam os fundos transparentes |
+| `native-effect/lg-capture.c` | Copies what is behind the window |
+| `native-effect/lg-blur.c` | Runs the blur passes |
+| `native-effect/lg-shaders.h` | All optics (GLSL in C macros) |
+| `native-effect/liquid-glass-effect.c` | Uniforms, profiles, defaults, and paint order |
+| `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css` | Make backgrounds transparent |
 
-## 2. Atrás da janela
+## 2. Behind the Window
 
-A captura usa `cogl_framebuffer_blit` e só atualiza a área redesenhada, no máximo a cada 33 ms (janela focada) ou 66 ms (sem foco). Ela usa o `frame_rect`, para o vidro não vazar para a área de sombra. Em janela maximizada ou em tela cheia, o raio dos cantos vira zero.
+Capture uses `cogl_framebuffer_blit` and only updates the redrawn area, at most every 33 ms (focused window) or 66 ms (unfocused). It uses `frame_rect` so the glass does not leak into the shadow area. When a window is maximized or fullscreen, the corner radius becomes zero.
 
-O desfoque reduz e amplia a imagem várias vezes. A média é feita em luz linear aproximada (eleva ao quadrado, calcula a média, tira a raiz), o que evita bordas escurecidas entre cores fortes.
+The blur downsamples and upsamples the image multiple times. Averaging is done in approximate linear light (square, average, square root), which avoids darkened seams between saturated colors.
 
-## 3. A lente
+## 3. The Lens
 
-**Forma.** Uma função de distância (SDF) de retângulo arredondado diz a que distância cada pixel está da borda. Só uma faixa curva junto à borda age como lente:
+**Shape.** A rounded-rectangle signed distance function (SDF) tells how far each pixel is from the border. Only a curved band along the border acts as a lens:
 
-`band_w = min(clamp(menor_lado × 0.075, 8, 52), menor_lado × 0.32)`
+`band_w = min(clamp(short_side × 0.075, 8, 52), short_side × 0.32)`
 
-O centro é plano e deixa a luz passar reta.
+The center is flat and lets light pass straight through.
 
-**Perfil do bisel.** Com `t = 0` na borda e `t = 1` no início da face plana, a altura é `h(t) = (1 − (1 − t)⁴)^¼`. A subida é íngreme na borda e chega suave ao centro.
+**Bevel profile.** With `t = 0` at the outer edge and `t = 1` where the flat face begins, the height is `h(t) = (1 − (1 − t)⁴)^¼`. The rise is steep at the edge and blends smoothly into the center.
 
-**Refração (Snell).** O raio que entra no vidro (índice 1,5) se curva, e o ponto do fundo que você vê se desloca:
+**Refraction (Snell).** A ray entering the glass (index 1.5) bends, shifting the background point you see:
 
-`desvio = profundidade × tan(θ_entrada − θ_refratado)`, com `sin θ_refratado = sin θ_entrada / 1.5`
+`offset = depth × tan(θ_in − θ_refracted)`, with `sin θ_refracted = sin θ_in / 1.5`
 
-A espessura é `u_refraction` (reduzida em elementos pequenos), e a profundidade é `espessura × (1 + h)`. O desvio aponta para dentro da janela.
+Thickness is `u_refraction` (scaled down on small elements), and depth is `thickness × (1 + h)`. The offset points inward toward the window interior.
 
-Desvio calculado com os padrões em perfil de janela (espessura de 34,8 px):
+Calculated offset with the window-profile defaults (34.8 px thickness):
 
-| Distância da borda | Janela 600×360 | Janela 1920×1080 |
+| Distance from edge | 600×360 window | 1920×1080 window |
 |---|---|---|
-| 1 px | 43,7 px | 39,5 px |
-| 3 px | 30,2 px | 27,6 px |
-| 6 px | 17,4 px | 18,0 px |
-| 12 px | 5,4 px | 9,1 px |
-| 20 px | 0,5 px | 4,0 px |
+| 1 px | 43.7 px | 39.5 px |
+| 3 px | 30.2 px | 27.6 px |
+| 6 px | 17.4 px | 18.0 px |
+| 12 px | 5.4 px | 9.1 px |
+| 20 px | 0.5 px | 4.0 px |
 
-**Cantos.** A direção do desvio é calculada com um raio pelo menos igual à largura da faixa. Assim ela gira suavemente, sem vinco diagonal.
+**Corners.** The offset direction is computed with a radius at least equal to the band width. This makes it turn smoothly without a diagonal crease.
 
-**Dispersão.** O azul tem índice maior que o vermelho e desvia mais. `u_ca` controla quanto os índices se separam em torno de 1,5.
+**Dispersion.** Blue has a higher refractive index than red and bends more. `u_ca` controls how much the indices separate around 1.5.
 
-## 4. Dentro do vidro
+## 4. Inside the Glass
 
-1. **Saturação:** reforça a cor perdida no desfoque.
-2. **Difusão:** mistura a imagem com a versão de 1/4 de resolução, em luz linear, sem criar luz extra. É um pouco mais forte no canto superior esquerdo.
-3. **Brilho do cursor:** uma mancha suave em torno do ponteiro, somada antes da proteção de contraste.
-4. **Proteção de contraste:** compara a luminância do fundo com a do texto (`u_fg_luma`). Se faltar contraste, mistura só o necessário de um véu escuro (texto claro) ou claro (texto escuro).
+1. **Saturation:** restores color lost during blurring.
+2. **Diffusion:** blends the image with the 1/4-resolution version in linear light without adding extra light. Slightly stronger in the top-left corner.
+3. **Cursor glow:** a soft spot around the pointer, added before contrast protection.
+4. **Contrast protection:** compares background luminance against text luminance (`u_fg_luma`). If contrast is insufficient, blends in only as much dark veil (for light text) or light veil (for dark text) as needed.
 
-A razão de contraste WCAG é `(L_claro + 0.05) / (L_escuro + 0.05)`.
+The WCAG contrast ratio is `(L_light + 0.05) / (L_dark + 0.05)`.
 
-A garantia tem limites. Ela vale com `u_adaptive = 1`, no interior da janela e para a cor de texto de referência. Textos cinza ou esmaecidos podem ficar abaixo de 4,5:1.
+This guarantee has limits: it applies when `u_adaptive = 1`, inside the window interior, and for the reference text color. Gray or dimmed text may fall below 4.5:1.
 
-## 5. Superfície e saída
+## 5. Surface and Output
 
-O reflexo usa o Fresnel de Schlick: quanto mais inclinada a superfície, mais ela reflete. Há um destaque de luz vinda de cima e da esquerda e um mais fraco no lado oposto. O que é refletido deixa de ser transmitido. Os 4% de reflexo da face plana são omitidos, para não criar um véu sobre toda a janela.
+Reflection uses Schlick's Fresnel approximation: the steeper the surface angle, the more it reflects. There is a primary highlight from the top-left and a weaker one on the opposite side. Reflected light is subtracted from transmitted light. The 4% reflection on the flat face is omitted so it does not create a veil over the entire window.
 
-A saída volta para sRGB, com alpha pré-multiplicado, como o Cogl exige.
+The output is converted back to sRGB with premultiplied alpha, as required by Cogl.
 
-## 6. Dentro da janela
+## 6. Inside the Window
 
-O vidro é desenhado primeiro e o conteúdo depois (`clutter_actor_continue_paint`). Por isso textos, botões e ícones não são borrados nem distorcidos.
+Glass is drawn first and window contents afterward (`clutter_actor_continue_paint`), so text, buttons, and icons are neither blurred nor distorted.
 
-O tema GTK deixa os fundos estruturais transparentes para o vidro aparecer. Quando há vidro sobre vidro, a janela de cima captura a de baixo já pronta, com o conteúdo dela.
+The GTK theme makes structural backgrounds transparent so the glass shows through. When glass overlaps glass, the upper window captures the lower window already composited with its contents.
 
-## 7. Parâmetros
+## 7. Parameters
 
-| No C | Padrão atual | Sugerido | Efeito |
+| In C | Current default | Suggested | Effect |
 |---|---|---|---|
-| `refraction` | 24 | manter | Espessura do vidro em px (janela: ×1,45) |
-| `blur_radius` | 10 | manter | Raio do desfoque |
-| `chromatic_aberration` | 0.24 | 0.08 | Franjas de cor (janela: ×1,35) |
-| `specular_intensity` | 0.34 | manter | Reflexos de borda (janela: ×1,30) |
-| `saturation` | 1.18 | manter | Vivacidade das cores |
-| `touch_glow` | 0.09 | manter | Brilho do cursor |
-| `adaptive_contrast` | 0.0 (desligado) | 1.0 | Proteção de contraste |
-| `fg_luminance` | 1.0 | 1.0 para texto branco | Luminância do texto |
-| `min_contrast` | 4.5 | manter | Contraste mínimo |
-| `diffusion` | 0.22 | manter | Espalhamento de luz |
-| `corner_radius` | 15 | manter | Raio dos cantos |
+| `refraction` | 24 | keep | Glass thickness in px (window: ×1.45) |
+| `blur_radius` | 10 | keep | Blur radius |
+| `chromatic_aberration` | 0.24 | 0.08 | Color fringing (window: ×1.35) |
+| `specular_intensity` | 0.34 | keep | Edge highlights (window: ×1.30) |
+| `saturation` | 1.18 | keep | Color vibrancy |
+| `touch_glow` | 0.09 | keep | Cursor glow |
+| `adaptive_contrast` | 0.0 (off) | 1.0 | Contrast protection |
+| `fg_luminance` | 1.0 | 1.0 for white text | Text luminance |
+| `min_contrast` | 4.5 | keep | Minimum contrast |
+| `diffusion` | 0.22 | keep | Light scattering |
+| `corner_radius` | 15 | keep | Corner radius |
 
-Os controles da extensão do GNOME Shell podem sobrescrever esses valores em execução.
+GNOME Shell extension controls can override these values at runtime.
 
-## 8. O que foi corrigido
+## 8. What Was Fixed
 
-| Antes | Agora |
+| Before | Now |
 |---|---|
-| Vermelho desviava mais que o azul | Azul desvia mais |
-| Curva de refração arbitrária | Bisel curvo com lei de Snell |
-| Desvio caía a zero nos últimos 2,5 px | Transição removida |
-| Vinco diagonal nos cantos | Direção contínua |
-| Sem Fresnel | Fresnel de Schlick |
-| Luz misturada em sRGB | Mistura em luz linear |
-| Conversão aproximada escurecia tons escuros | Fórmula sRGB exata |
-| Texto escuro sobre preto: 1,52:1 | 4,52:1 |
-| Texto branco sob o cursor: 3,35:1 | 4,52:1 |
-| Difusão adicionava luz | Só redistribui |
+| Red bent more than blue | Blue bends more |
+| Arbitrary refraction curve | Curved bevel with Snell's law |
+| Offset dropped to zero in the last 2.5 px | Drop-off removed |
+| Diagonal crease in corners | Continuous direction |
+| No Fresnel | Schlick Fresnel |
+| Light blended in sRGB | Blended in linear light |
+| Approximate conversion darkened dark tones | Exact sRGB formula |
+| Dark text on black: 1.52:1 | 4.52:1 |
+| White text under cursor: 3.35:1 | 4.52:1 |
+| Diffusion added light | Only redistributes light |
 
-Os valores “antes” de contraste reproduzem a conta do arquivo original. Os valores “agora” foram medidos em renderização de teste, com a proteção no máximo.
+The "Before" contrast values reproduce the original file's calculation. The "Now" values were measured in a test render with protection at maximum.
 
-## 9. O que ainda não é físico
+## 9. What Is Still Not Physical
 
-- A dispersão é exagerada: o vidro comum fica perto de 0,016.
-- O desfoque Kawase imita o espalhamento, não o simula.
-- O fundo é tratado como encostado na face de baixo do vidro, sem segunda refração.
-- Não há reflexão interna total nem absorção de cor pelo vidro.
-- Saturação e brilho do cursor são escolhas visuais.
+- Dispersion is exaggerated: ordinary glass is close to 0.016.
+- Kawase blur imitates scattering rather than simulating it.
+- The background is treated as flush against the bottom face of the glass, without a second refraction.
+- There is no total internal reflection or color absorption by the glass.
+- Saturation and cursor glow are visual choices.
 
-## 10. Aplicar e testar
+## 10. Apply and Test
 
-1. Guarde o original (um commit basta).
-2. Substitua `native-effect/lg-shaders.h` pelo novo. O `lg-physics-fix.glsl`, da primeira versão, não deve ser usado.
-3. Se quiser os valores sugeridos, ajuste em `liquid-glass-effect.c`:
+1. Keep the original (a commit is enough).
+2. Replace `native-effect/lg-shaders.h` with the new one. `lg-physics-fix.glsl` from the first version must not be used.
+3. If you want the suggested defaults, adjust in `liquid-glass-effect.c`:
 
 ```c
 self->adaptive_contrast    = 1.0f;
 self->chromatic_aberration = 0.08f;
 ```
 
-4. Recompile, instale como você já faz e rode `meson test` e o `test-gpu-shader`.
-5. No Wayland, saia e entre na sessão para carregar a biblioteca nova.
+4. Rebuild, install as usual, and run `meson test` and `test-gpu-shader`.
+5. On Wayland, log out and back in to load the updated library.
 
-Já verificado: compilação do cabeçalho com `gcc -Werror`, validação em GLSL 1.20 e ES 1.00 e renderização fora do GNOME. Ainda não testado: Mutter, testes do projeto e desempenho (há mais chamadas de `pow()` por pixel).
+Already verified: header compilation with `gcc -Werror`, validation in GLSL 1.20 and ES 1.00, and rendering outside GNOME. Not yet tested: Mutter, project tests, and performance (there are more `pow()` calls per pixel).
 
-## 11. Se algo der errado
+## 11. Troubleshooting
 
-| Sintoma | O que verificar |
+| Symptom | What to check |
 |---|---|
-| Erro de compilação do shader | Guarde a mensagem completa, com o número da linha |
-| Nada mudou na tela | Se a biblioteca foi reinstalada e a sessão reiniciada |
-| Lente fraca ou forte demais | `refraction` |
-| Franjas coloridas | `chromatic_aberration` |
-| Janela escura ou clara demais | `adaptive_contrast` e `fg_luminance` |
-| Teste de cor de pixel falha | Esperado se ele usa os valores do visual antigo |
+| Shader compilation error | Keep the full message with line number |
+| Nothing changed on screen | Whether the library was reinstalled and the session restarted |
+| Lens too weak or too strong | `refraction` |
+| Color fringing | `chromatic_aberration` |
+| Window too dark or too bright | `adaptive_contrast` and `fg_luminance` |
+| Pixel color test fails | Expected if it uses the old visual values |

@@ -1,7 +1,9 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
-import {isUnlockDialogMode} from './gtkThemeSync.js';
+import {ensureDirAsync, isUnlockDialogMode} from './gtkThemeSync.js';
+
+Gio._promisify(Gio.File.prototype, 'replace_contents_async', 'replace_contents_finish');
 
 /**
  * Watches wallpaper & Liquid Glass settings and writes debounced state to
@@ -13,6 +15,7 @@ export class GdmSync {
         this._bgSettings = null;
         this._bgChangedIds = [];
         this._timeoutId = 0;
+        this._cancellable = null;
         this._enabled = false;
     }
 
@@ -50,10 +53,16 @@ export class GdmSync {
         });
     }
 
-    _writeState() {
+    async _writeState() {
+        if (!this._enabled || !this._settings || isUnlockDialogMode())
+            return;
+
+        if (this._cancellable)
+            this._cancellable.cancel();
+        const cancellable = new Gio.Cancellable();
+        this._cancellable = cancellable;
+
         try {
-            if (!this._settings)
-                return;
             let rawUri = this._bgSettings?.get_string('picture-uri-dark') ||
                 this._bgSettings?.get_string('picture-uri') || '';
             if (rawUri.startsWith('file://'))
@@ -67,16 +76,35 @@ export class GdmSync {
             });
 
             const dir = GLib.build_filenamev([GLib.get_user_cache_dir(), 'liquid-glass']);
-            GLib.mkdir_with_parents(dir, 0o755);
-            const filePath = GLib.build_filenamev([dir, 'gdm-sync.json']);
-            GLib.file_set_contents(filePath, `${payload}\n`);
+            const dirFile = Gio.File.new_for_path(dir);
+            await ensureDirAsync(dirFile, cancellable);
+            if (!this._enabled || cancellable.is_cancelled())
+                return;
+
+            const file = dirFile.get_child('gdm-sync.json');
+            const bytes = new TextEncoder().encode(`${payload}\n`);
+            await file.replace_contents_async(
+                bytes,
+                null,
+                false,
+                Gio.FileCreateFlags.REPLACE_DESTINATION,
+                cancellable
+            );
         } catch (e) {
-            console.warn(`[LiquidGlass] Failed to write GDM sync state: ${e.message}`);
+            if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                console.warn(`[LiquidGlass] Failed to write GDM sync state: ${e.message}`);
+        } finally {
+            if (this._cancellable === cancellable)
+                this._cancellable = null;
         }
     }
 
     disable() {
         this._enabled = false;
+        if (this._cancellable) {
+            this._cancellable.cancel();
+            this._cancellable = null;
+        }
         for (const id of this._bgChangedIds) {
             try {
                 if (id && this._bgSettings)

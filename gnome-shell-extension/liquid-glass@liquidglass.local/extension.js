@@ -4,7 +4,7 @@ import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {AccessibilityMonitor} from './modules/accessibilityMonitor.js';
 import {CompositorBlurSync} from './modules/compositorBlurSync.js';
 import {GdmSync} from './modules/gdmSync.js';
-import {isUnlockDialogMode, syncGtkTheme} from './modules/gtkThemeSync.js';
+import {cancelPendingGtkThemeSync, isUnlockDialogMode, syncGtkTheme} from './modules/gtkThemeSync.js';
 import {PointerTracker} from './modules/pointerTracker.js';
 import {ShellSurfaces} from './modules/shellSurfaces.js';
 import {SurfaceRegistry} from './modules/surfaceRegistry.js';
@@ -13,6 +13,8 @@ import {WindowTracker} from './modules/windowTracker.js';
 export default class LiquidGlassExtension extends Extension {
     async enable() {
         this._isEnabled = true;
+        this._enableGeneration = (this._enableGeneration ?? 0) + 1;
+        const enableGen = this._enableGeneration;
         this._settings = this.getSettings();
         this._a11yMonitor = new AccessibilityMonitor({
             onHighContrastChanged: () => {
@@ -26,7 +28,7 @@ export default class LiquidGlassExtension extends Extension {
         this._a11yMonitor.enable();
 
         this._LiquidGlass = await this._loadNativeEffect();
-        if (!this._isEnabled)
+        if (!this._isEnabled || enableGen !== this._enableGeneration)
             return;
 
         this._pointerTracker = null;
@@ -65,8 +67,14 @@ export default class LiquidGlassExtension extends Extension {
         });
     }
 
+    /**
+     * This extension uses the `unlock-dialog` session mode solely to keep shell
+     * surface glass styling active on the lock screen; user session GTK theme
+     * settings are never modified or restored while in unlock-dialog mode.
+     */
     disable() {
         this._isEnabled = false;
+        this._enableGeneration = (this._enableGeneration ?? 0) + 1;
 
         if (this._settingsChangedId && this._settings) {
             this._settings.disconnect(this._settingsChangedId);
@@ -81,8 +89,13 @@ export default class LiquidGlassExtension extends Extension {
         this._registry?.clear();
         this._compositorBlurSync?.restore();
 
+        // Do not modify or restore user GTK theme settings while in unlock-dialog
+        // mode: the extension only styles lock-screen shell surfaces here and must
+        // leave the user's session GTK configuration untouched.
         if (!wasHighContrast && !isUnlockDialogMode())
             syncGtkTheme(this.path, false);
+        else
+            cancelPendingGtkThemeSync();
 
         this._a11yMonitor = null;
         this._gdmSync = null;

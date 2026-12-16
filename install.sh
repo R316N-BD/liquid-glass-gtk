@@ -73,8 +73,8 @@ install_theme() {
   if command -v glib-compile-schemas >/dev/null 2>&1; then
     glib-compile-schemas "${EXT_SRC_DIR}/schemas"
   fi
-  if command -v msgfmt >/dev/null 2>&1 && [ -d "${EXT_SRC_DIR}/po" ]; then
-    for po_file in "${EXT_SRC_DIR}/po"/*.po; do
+  if command -v msgfmt >/dev/null 2>&1 && [ -d "${REPO_DIR}/po" ]; then
+    for po_file in "${REPO_DIR}/po"/*.po; do
       [ -f "${po_file}" ] || continue
       lang="$(basename "${po_file}" .po)"
       mkdir -p "${EXT_SRC_DIR}/locale/${lang}/LC_MESSAGES"
