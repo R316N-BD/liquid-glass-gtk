@@ -2,6 +2,7 @@
 set -euo pipefail
 
 THEME_NAME="LiquidGlass"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/liquid-glass-gtk"
 EXT_UUID="liquid-glass@liquidglass.local"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 THEMES_DIR="${HOME}/.themes/${THEME_NAME}"
@@ -101,6 +102,10 @@ install_theme() {
   link_with_backup "${REPO_DIR}/gtk-4.0/gtk.css" "${GTK4_TARGET}" "${GTK4_BACKUP}"
 
   if command -v gsettings >/dev/null 2>&1; then
+    mkdir -p "${STATE_DIR}"
+    if [ ! -f "${STATE_DIR}/gtk-theme" ]; then
+      gsettings get org.gnome.desktop.interface gtk-theme > "${STATE_DIR}/gtk-theme"
+    fi
     gsettings set org.gnome.desktop.interface gtk-theme "${THEME_NAME}"
   fi
 
@@ -149,8 +154,11 @@ uninstall_theme() {
   restore_backup "${GTK3_TARGET}" "${GTK3_BACKUP}"
   restore_backup "${GTK4_TARGET}" "${GTK4_BACKUP}"
 
-  if command -v gsettings >/dev/null 2>&1; then
-    gsettings set org.gnome.desktop.interface gtk-theme "Adwaita"
+  if command -v gsettings >/dev/null 2>&1 && [ -f "${STATE_DIR}/gtk-theme" ]; then
+    if [ "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'${THEME_NAME}'" ]; then
+      gsettings set org.gnome.desktop.interface gtk-theme "$(cat "${STATE_DIR}/gtk-theme")"
+    fi
+    rm -f "${STATE_DIR}/gtk-theme"
   fi
 
   local global_overrides="${HOME}/.local/share/flatpak/overrides/global"
