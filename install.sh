@@ -15,31 +15,35 @@ EXT_SRC_DIR="${REPO_DIR}/gnome-shell-extension/${EXT_UUID}"
 EXT_DEST_DIR="${HOME}/.local/share/gnome-shell/extensions/${EXT_UUID}"
 
 link_with_backup() {
-  local source_file="$1"
-  local target_file="$2"
-  local backup_file="$3"
-
-  if [ -e "${target_file}" ] && [ ! -L "${target_file}" ] && [ ! -e "${backup_file}" ]; then
-    if ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
-      mv "${target_file}" "${backup_file}"
-      echo "Backup created at: ${backup_file}"
+  local source_file="$1" target_file="$2" backup_file="$3"
+  local staged
+  if [ -e "${target_file}" ] || [ -L "${target_file}" ]; then
+    if [ -L "${target_file}" ] || ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
+      if [ -e "${backup_file}" ] || [ -L "${backup_file}" ]; then
+        echo "Refusing to overwrite existing backup: ${backup_file}" >&2
+        return 1
+      fi
+      cp -a -- "${target_file}" "${backup_file}"
     fi
   fi
-  rm -f "${target_file}"
-  cp -f "${source_file}" "${target_file}"
+  staged="$(mktemp "${target_file}.XXXXXX")"
+  if ! cp -- "${source_file}" "${staged}" || ! mv -fT -- "${staged}" "${target_file}"; then
+    rm -f -- "${staged}"
+    return 1
+  fi
 }
 
 restore_backup() {
-  local target_file="$1"
-  local backup_file="$2"
-
-  if [ -L "${target_file}" ] || grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
-    rm -f "${target_file}"
+  local target_file="$1" backup_file="$2"
+  if [ -L "${target_file}" ] || { [ -e "${target_file}" ] && ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; }; then
+    echo "Preserving user configuration: ${target_file}" >&2
+    return 0
   fi
-
-  if [ -e "${backup_file}" ]; then
-    mv "${backup_file}" "${target_file}"
+  if [ -e "${backup_file}" ] || [ -L "${backup_file}" ]; then
+    mv -fT -- "${backup_file}" "${target_file}"
     echo "Backup restored: ${target_file}"
+  elif [ -e "${target_file}" ]; then
+    rm -f -- "${target_file}"
   fi
 }
 
