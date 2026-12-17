@@ -15,15 +15,28 @@ GTK4_BACKUP="${GTK4_CONFIG_DIR}/gtk.css.bak"
 EXT_SRC_DIR="${REPO_DIR}/gnome-shell-extension/${EXT_UUID}"
 EXT_DEST_DIR="${HOME}/.local/share/gnome-shell/extensions/${EXT_UUID}"
 
-link_with_backup() {
-  local source_file="$1" target_file="$2" backup_file="$3"
-  local staged
+# True when installing over target_file would need a backup that already exists.
+backup_collides() {
+  local target_file="$1" backup_file="$2"
   if [ -e "${target_file}" ] || [ -L "${target_file}" ]; then
     if [ -L "${target_file}" ] || ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
       if [ -e "${backup_file}" ] || [ -L "${backup_file}" ]; then
-        echo "Refusing to overwrite existing backup: ${backup_file}" >&2
-        return 1
+        return 0
       fi
+    fi
+  fi
+  return 1
+}
+
+link_with_backup() {
+  local source_file="$1" target_file="$2" backup_file="$3"
+  local staged
+  if backup_collides "${target_file}" "${backup_file}"; then
+    echo "Refusing to overwrite existing backup: ${backup_file}" >&2
+    return 1
+  fi
+  if [ -e "${target_file}" ] || [ -L "${target_file}" ]; then
+    if [ -L "${target_file}" ] || ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
       cp -a -- "${target_file}" "${backup_file}"
     fi
   fi
@@ -46,6 +59,30 @@ restore_backup() {
   elif [ -e "${target_file}" ]; then
     rm -f -- "${target_file}"
   fi
+}
+
+# Decide which GTK theme uninstall should select.
+#   before: value read before the extension was disabled
+#   saved:  contents of the saved-theme record (may be empty/garbage)
+#   after:  value read after the extension was disabled (empty when unreadable)
+#   name:   the theme name this installer owns, without quotes
+# Prints the theme to select, or nothing when the user's choice must be kept.
+theme_restore_target() {
+  local before="$1" saved="$2" after="$3" name="$4"
+  saved="${saved//[[:space:]]/}"
+  if [ -n "${saved}" ]; then
+    # Restore when the session still had our theme, when it fell back to Adwaita
+    # because the extension was disabled, or when the live value is unreadable.
+    if [ "${before}" = "'${name}'" ] || [ "${after}" = "'${name}'" ] || [ -z "${after}" ]; then
+      printf '%s\n' "${saved}"
+    fi
+    return 0
+  fi
+  # No record (legacy install): clear our theme instead of leaving it selected.
+  if [ "${before}" = "'${name}'" ] || [ "${after}" = "'${name}'" ]; then
+    printf '%s\n' "Adwaita"
+  fi
+  return 0
 }
 
 clean_build_caches() {
@@ -92,6 +129,16 @@ install_theme() {
   ln -sfn "${EXT_SRC_DIR}" "${EXT_DEST_DIR}"
 
   # 4. Install GTK3 and GTK4/Libadwaita theme
+  # Refuse before touching anything when either GTK config would collide with an
+  # existing backup, so a rejected backup can never leave a half-installed theme.
+  local gtk_target
+  for gtk_target in "${GTK3_BACKUP}|${GTK3_TARGET}" "${GTK4_BACKUP}|${GTK4_TARGET}"; do
+    if backup_collides "${gtk_target#*|}" "${gtk_target%%|*}"; then
+      echo "Refusing to overwrite existing backup: ${gtk_target%%|*}" >&2
+      echo "Move or delete that backup, then run the installer again." >&2
+      return 1
+    fi
+  done
   if [ -e "${THEMES_DIR}" ] && [ ! -L "${THEMES_DIR}" ]; then
     mv "${THEMES_DIR}" "${THEMES_DIR}.bak"
     echo "Backup created at: ${THEMES_DIR}.bak"
@@ -103,8 +150,14 @@ install_theme() {
 
   if command -v gsettings >/dev/null 2>&1; then
     mkdir -p "${STATE_DIR}"
-    if [ ! -f "${STATE_DIR}/gtk-theme" ]; then
-      gsettings get org.gnome.desktop.interface gtk-theme > "${STATE_DIR}/gtk-theme"
+    local record="${STATE_DIR}/gtk-theme" current_theme=""
+    # Only a readable, non-empty record counts; a truncated capture is replaced
+    # rather than reused as if it held the user's previous theme.
+    if [ ! -s "${record}" ]; then
+      current_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+      if [ -n "${current_theme}" ] && [ "${current_theme}" != "'${THEME_NAME}'" ]; then
+        printf '%s\n' "${current_theme}" > "${record}.tmp" && mv -f "${record}.tmp" "${record}"
+      fi
     fi
     gsettings set org.gnome.desktop.interface gtk-theme "${THEME_NAME}"
   fi
@@ -132,6 +185,13 @@ install_theme() {
 }
 
 uninstall_theme() {
+  # Read the live selection before disabling the extension: its own disable
+  # handler resets the theme to Adwaita, which must not look like a user change.
+  local before_theme="" saved_theme="" live_theme="" target_theme="" record="${STATE_DIR}/gtk-theme"
+  if command -v gsettings >/dev/null 2>&1; then
+    before_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+  fi
+
   if command -v gnome-extensions >/dev/null 2>&1; then
     gnome-extensions disable "${EXT_UUID}" >/dev/null 2>&1 || true
   fi
@@ -154,11 +214,31 @@ uninstall_theme() {
   restore_backup "${GTK3_TARGET}" "${GTK3_BACKUP}"
   restore_backup "${GTK4_TARGET}" "${GTK4_BACKUP}"
 
-  if command -v gsettings >/dev/null 2>&1 && [ -f "${STATE_DIR}/gtk-theme" ]; then
-    if [ "$(gsettings get org.gnome.desktop.interface gtk-theme)" = "'${THEME_NAME}'" ]; then
-      gsettings set org.gnome.desktop.interface gtk-theme "$(cat "${STATE_DIR}/gtk-theme")"
+  if command -v gsettings >/dev/null 2>&1; then
+    if [ -s "${record}" ]; then
+      saved_theme="$(cat "${record}" 2>/dev/null || true)"
+    else
+      # An empty or unreadable record cannot hold a previous theme; drop it so a
+      # later install does not treat it as a valid capture.
+      if [ -e "${record}" ]; then
+        rm -f "${record}"
+      fi
     fi
-    rm -f "${STATE_DIR}/gtk-theme"
+    live_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+    target_theme="$(theme_restore_target "${before_theme}" "${saved_theme}" "${live_theme}" "${THEME_NAME}")"
+    if [ -n "${target_theme}" ]; then
+      if gsettings set org.gnome.desktop.interface gtk-theme "${target_theme}"; then
+        echo "GTK theme selected: ${target_theme}"
+        if [ -n "${saved_theme}" ]; then
+          rm -f "${record}"
+        fi
+      else
+        echo "Could not select ${target_theme}; saved preference kept in ${record}" >&2
+      fi
+    elif [ -s "${record}" ]; then
+      # The user picked another theme; keep the record instead of discarding it.
+      echo "Keeping the theme you selected; saved preference kept in ${record}"
+    fi
   fi
 
   local global_overrides="${HOME}/.local/share/flatpak/overrides/global"
