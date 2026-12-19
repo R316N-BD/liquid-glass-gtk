@@ -14,6 +14,19 @@ GTK4_TARGET="${GTK4_CONFIG_DIR}/gtk.css"
 GTK4_BACKUP="${GTK4_CONFIG_DIR}/gtk.css.bak"
 EXT_SRC_DIR="${REPO_DIR}/gnome-shell-extension/${EXT_UUID}"
 EXT_DEST_DIR="${HOME}/.local/share/gnome-shell/extensions/${EXT_UUID}"
+LOCK_FILE="${STATE_DIR}/install.lock"
+
+# Serialize install and uninstall for this user only. The lock lives in the
+# per-user state directory instead of the shared temporary directory: another
+# account's lock file must never be able to make a command fail before it has
+# done any work. Failing to take the lock is not fatal for the same reason.
+take_lock() {
+  command -v flock >/dev/null 2>&1 || return 0
+  mkdir -p "${STATE_DIR}" 2>/dev/null || return 0
+  exec 8>"${LOCK_FILE}" 2>/dev/null || return 0
+  flock 8 2>/dev/null || true
+  return 0
+}
 
 # True when installing over target_file would need a backup that already exists.
 backup_collides() {
@@ -43,26 +56,56 @@ preflight_backups() {
   return 0
 }
 
+# Publish a state file atomically and report a failed write or rename, so an
+# install can stop before selecting a theme it has no way to restore.
+write_state_file() {
+  local path="$1" value="$2"
+  if ! printf '%s\n' "${value}" > "${path}.tmp"; then
+    rm -f -- "${path}.tmp"
+    echo "Could not write ${path}" >&2
+    return 1
+  fi
+  if ! mv -fT -- "${path}.tmp" "${path}"; then
+    rm -f -- "${path}.tmp"
+    echo "Could not publish ${path}" >&2
+    return 1
+  fi
+}
+
 link_with_backup() {
   local source_file="$1" target_file="$2" backup_file="$3"
-  local staged created_backup=0
+  local staged="" created_backup=0
   if backup_collides "${target_file}" "${backup_file}"; then
     echo "Refusing to overwrite existing backup: ${backup_file}" >&2
     return 1
   fi
+  # Stage the replacement before touching the target: a failed staging step
+  # cannot leave a backup behind that would block a retry.
+  if ! staged="$(mktemp "${target_file}.XXXXXX")" || [ -z "${staged}" ]; then
+    echo "Could not create a staging file beside ${target_file}" >&2
+    return 1
+  fi
+  if ! cp -- "${source_file}" "${staged}"; then
+    rm -f -- "${staged}"
+    return 1
+  fi
   if [ -e "${target_file}" ] || [ -L "${target_file}" ]; then
     if [ -L "${target_file}" ] || ! grep -q "Liquid Glass GTK" "${target_file}" 2>/dev/null; then
-      cp -a -- "${target_file}" "${backup_file}"
+      # Move the original instead of copying it: a process that still has the
+      # file open keeps writing into the backup, so its edits survive here.
+      if ! mv -fT -- "${target_file}" "${backup_file}"; then
+        rm -f -- "${staged}"
+        return 1
+      fi
       created_backup=1
     fi
   fi
-  staged="$(mktemp "${target_file}.XXXXXX")"
-  if ! cp -- "${source_file}" "${staged}" || ! mv -fT -- "${staged}" "${target_file}"; then
+  if ! mv -fT -- "${staged}" "${target_file}"; then
     rm -f -- "${staged}"
     # Drop the backup made moments ago: leaving it behind with the original CSS
     # still in place turns a failed install into a collision that blocks retry.
     if [ "${created_backup}" = "1" ]; then
-      rm -f -- "${backup_file}"
+      mv -fT -- "${backup_file}" "${target_file}" 2>/dev/null || rm -f -- "${backup_file}"
     fi
     return 1
   fi
@@ -127,6 +170,18 @@ record_matches_install() {
   [ "$(cat "${install_record}" 2>/dev/null || true)" = "${install_dir}" ]
 }
 
+# True when this checkout may act on the saved record: it is tagged with our
+# directory, or it predates tagging. A record tagged for another checkout
+# belongs to an installation that is still using it.
+record_is_ours() {
+  local record="$1" install_record="$2" install_dir="$3"
+  if [ -s "${record}" ] && [ -e "${install_record}" ]; then
+    record_matches_install "${record}" "${install_record}" "${install_dir}"
+    return
+  fi
+  return 0
+}
+
 clean_build_caches() {
   echo "Cleaning build caches for a fresh rebuild..."
   rm -rf "${REPO_DIR}/native-effect/build"
@@ -136,10 +191,7 @@ clean_build_caches() {
 }
 
 install_theme() {
-  if command -v flock >/dev/null 2>&1; then
-    exec 8>/tmp/liquid-glass-install.lock
-    flock 8
-  fi
+  take_lock
 
   mkdir -p "${HOME}/.themes" "${GTK3_CONFIG_DIR}" "${GTK4_CONFIG_DIR}" \
            "${HOME}/.local/share/gnome-shell/extensions"
@@ -186,16 +238,25 @@ install_theme() {
   if command -v gsettings >/dev/null 2>&1; then
     mkdir -p "${STATE_DIR}"
     local record="${STATE_DIR}/gtk-theme" install_record="${STATE_DIR}/gtk-theme.install"
-    local current_theme=""
+    local current_theme="" live_theme=""
     # A record left by a different checkout must not be reused: the uninstall of
     # this installation would otherwise select that installation's previous theme.
     if [ -s "${record}" ] && ! record_matches_install "${record}" "${install_record}" "${REPO_DIR}"; then
       if [ -e "${install_record}" ]; then
-        rm -f "${record}" "${install_record}"
+        # Tagged for another checkout. While our theme is still the selected one
+        # that installation is the active one and its saved preference is the
+        # only copy of the user's earlier choice, so adopt the record instead of
+        # deleting it. Once another theme is selected the record is stale.
+        live_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+        if [ "${live_theme}" = "'${THEME_NAME}'" ]; then
+          write_state_file "${install_record}" "${REPO_DIR}" || return 1
+        else
+          rm -f "${record}" "${install_record}"
+        fi
       else
         # Record written before installations were tracked: adopt it instead of
         # dropping the user's captured theme.
-        printf '%s\n' "${REPO_DIR}" > "${install_record}.tmp" && mv -f "${install_record}.tmp" "${install_record}"
+        write_state_file "${install_record}" "${REPO_DIR}" || return 1
       fi
     fi
     # Only a readable, non-empty record counts; a truncated capture is replaced
@@ -203,8 +264,11 @@ install_theme() {
     if [ ! -s "${record}" ]; then
       current_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
       if [ -n "${current_theme}" ] && [ "${current_theme}" != "'${THEME_NAME}'" ]; then
-        printf '%s\n' "${current_theme}" > "${record}.tmp" && mv -f "${record}.tmp" "${record}"
-        printf '%s\n' "${REPO_DIR}" > "${install_record}.tmp" && mv -f "${install_record}.tmp" "${install_record}"
+        # Stop before selecting our theme when the capture cannot be published:
+        # installing anyway would leave the user's choice with nothing to
+        # restore it in uninstall.
+        write_state_file "${record}" "${current_theme}" || return 1
+        write_state_file "${install_record}" "${REPO_DIR}" || return 1
       fi
     fi
     gsettings set org.gnome.desktop.interface gtk-theme "${THEME_NAME}"
@@ -233,26 +297,34 @@ install_theme() {
 }
 
 uninstall_theme() {
-  if command -v flock >/dev/null 2>&1; then
-    # Share the installer lock: an older uninstall must not clear the record a
-    # newer install already relies on.
-    exec 8>/tmp/liquid-glass-install.lock
-    flock 8
-  fi
+  take_lock
 
   # Read the live selection before disabling the extension: its own disable
   # handler resets the theme to Adwaita, which must not look like a user change.
   local before_theme="" saved_theme="" live_theme="" target_theme=""
   local record="${STATE_DIR}/gtk-theme" pending="${STATE_DIR}/gtk-theme.pending"
+  local install_record="${STATE_DIR}/gtk-theme.install" owns_record=1
   if command -v gsettings >/dev/null 2>&1; then
     before_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
   fi
 
+  # A record tagged for another checkout belongs to an installation still in
+  # use: leave it alone rather than restoring or deleting its preference.
+  if ! record_is_ours "${record}" "${install_record}" "${REPO_DIR}"; then
+    owns_record=0
+  fi
+
   # Mark that this uninstall still owes a theme restore, so a run interrupted
   # after the disable handler fired can retry instead of reading the Adwaita
-  # reset as a deliberate user choice.
-  if [ -s "${record}" ]; then
-    mkdir -p "${STATE_DIR}" && : > "${pending}" || true
+  # reset as a deliberate user choice. Only when our theme is actually selected:
+  # a user who already picked Adwaita is owed nothing. An existing marker from
+  # an earlier interrupted run is left untouched.
+  if [ "${owns_record}" = "1" ] && [ -s "${record}" ] \
+     && { [ "${before_theme}" = "'${THEME_NAME}'" ] || [ -z "${before_theme}" ]; }; then
+    mkdir -p "${STATE_DIR}" || true
+    if [ ! -e "${pending}" ]; then
+      : > "${pending}" 2>/dev/null || true
+    fi
   fi
 
   if command -v gnome-extensions >/dev/null 2>&1; then
@@ -278,7 +350,11 @@ uninstall_theme() {
   restore_backup "${GTK4_TARGET}" "${GTK4_BACKUP}"
 
   if command -v gsettings >/dev/null 2>&1; then
-    if [ -s "${record}" ]; then
+    if [ "${owns_record}" = "0" ]; then
+      # The saved preference belongs to another checkout's installation; it is
+      # neither ours to apply nor ours to delete.
+      echo "Leaving the saved theme of another checkout untouched in ${record}"
+    elif [ -s "${record}" ]; then
       saved_theme="$(cat "${record}" 2>/dev/null || true)"
     else
       # An empty or unreadable record cannot hold a previous theme; drop it so a

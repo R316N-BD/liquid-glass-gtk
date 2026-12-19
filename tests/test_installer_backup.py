@@ -1,3 +1,4 @@
+import os
 import pathlib
 import subprocess
 import tempfile
@@ -79,6 +80,25 @@ class GtkBackupTests(unittest.TestCase):
         self.assertNotEqual(self.install(check=False).returncode, 0)
         self.assertEqual(self.target.read_text(), "original")
         self.assertFalse(self.backup.exists())
+
+    def test_open_writer_keeps_writing_to_the_backup(self):
+        # The original inode is moved into the backup, so a process that still
+        # has the file open does not lose an edit made after installation.
+        self.target.write_text("original")
+        fd = os.open(self.target, os.O_WRONLY | os.O_APPEND)
+        self.install()
+        os.write(fd, b"edited-while-open\n")
+        os.close(fd)
+        self.assertIn("edited-while-open", self.backup.read_text())
+        self.assertNotIn("edited-while-open", self.target.read_text())
+
+    def test_reinstall_does_not_leave_staging_files(self):
+        self.target.write_text("original")
+        self.install()
+        self.install()
+        leftovers = [p.name for p in self.root.iterdir()
+                     if p.name.startswith("gtk.css.") and p.name != "gtk.css.bak"]
+        self.assertEqual(leftovers, [])
 
 
 class BackupPreflightTests(unittest.TestCase):
@@ -188,6 +208,74 @@ class RecordScopeTests(unittest.TestCase):
     def test_record_from_same_checkout_is_accepted(self):
         self.install_record.write_text("/home/someone/checkout-a\n")
         self.assertEqual(self.check("/home/someone/checkout-a"), 0)
+
+
+
+class RecordIsOursTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = pathlib.Path(self.tmp.name)
+        self.record = self.root / "gtk-theme"
+        self.install_record = self.root / "gtk-theme.install"
+
+    def ours(self, install_dir):
+        return subprocess.run(
+            ["bash", "-eu", "-c", HELPERS + '\nrecord_is_ours "$@"', "test",
+             str(self.record), str(self.install_record), install_dir],
+            check=False, capture_output=True, text=True).returncode
+
+    def test_record_tagged_for_another_checkout_is_not_ours(self):
+        self.record.write_text("'Yaru-dark'\n")
+        self.install_record.write_text("/home/someone/checkout-a\n")
+        self.assertNotEqual(self.ours("/home/someone/checkout-b"), 0)
+
+    def test_record_tagged_for_this_checkout_is_ours(self):
+        self.record.write_text("'Yaru-dark'\n")
+        self.install_record.write_text("/home/someone/checkout-b\n")
+        self.assertEqual(self.ours("/home/someone/checkout-b"), 0)
+
+    def test_untagged_legacy_record_is_ours(self):
+        self.record.write_text("'Yaru-dark'\n")
+        self.assertEqual(self.ours("/home/someone/checkout-b"), 0)
+
+    def test_empty_tagged_record_is_ours_again(self):
+        # An empty record holds no preference, so it must stay reclaimable.
+        self.record.write_text("")
+        self.install_record.write_text("/home/someone/checkout-a\n")
+        self.assertEqual(self.ours("/home/someone/checkout-b"), 0)
+
+
+class StatePublishTests(unittest.TestCase):
+    def publish(self, path, value):
+        return subprocess.run(
+            ["bash", "-eu", "-c", HELPERS + '\nwrite_state_file "$@"', "test",
+             str(path), value], check=False, capture_output=True, text=True)
+
+    def test_writes_value_atomically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = pathlib.Path(tmp) / "gtk-theme"
+            result = self.publish(record, "'Yaru-dark'")
+            self.assertEqual(result.returncode, 0)
+            self.assertEqual(record.read_text(), "'Yaru-dark'\n")
+            self.assertFalse(record.with_suffix(".tmp").exists())
+
+    def test_failed_write_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            record = pathlib.Path(tmp) / "missing-dir" / "gtk-theme"
+            result = self.publish(record, "'Yaru-dark'")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Could not write", result.stderr)
+
+    def test_failed_publish_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            # A directory at the target path makes the rename fail after the
+            # write succeeded, so the caller still learns about it.
+            record = pathlib.Path(tmp) / "gtk-theme"
+            record.mkdir()
+            result = self.publish(record, "'Yaru-dark'")
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("Could not publish", result.stderr)
 
 
 
