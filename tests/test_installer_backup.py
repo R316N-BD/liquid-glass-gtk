@@ -1,5 +1,6 @@
 import os
 import pathlib
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -20,14 +21,15 @@ class GtkBackupTests(unittest.TestCase):
         self.target = self.root / "gtk.css"
         self.backup = self.root / "gtk.css.bak"
 
-    def run_helper(self, name, *args, check=True):
+    def run_helper(self, name, *args, check=True, env=None):
         return subprocess.run(
             ["bash", "-eu", "-c", HELPERS + '\n"$@"', "test", name,
-             *map(str, args)], check=check, capture_output=True, text=True)
+             *map(str, args)], check=check, capture_output=True, text=True,
+            env=env)
 
-    def install(self, check=True):
+    def install(self, check=True, env=None):
         return self.run_helper("link_with_backup", self.source, self.target,
-                               self.backup, check=check)
+                               self.backup, check=check, env=env)
 
     def restore(self):
         self.run_helper("restore_backup", self.target, self.backup)
@@ -99,6 +101,28 @@ class GtkBackupTests(unittest.TestCase):
         leftovers = [p.name for p in self.root.iterdir()
                      if p.name.startswith("gtk.css.") and p.name != "gtk.css.bak"]
         self.assertEqual(leftovers, [])
+
+    def test_failed_rollback_keeps_the_only_original_copy(self):
+        # When publishing the staged CSS fails and putting the backup back fails
+        # too, the backup holds the user's only copy. It must survive and be
+        # reported, not be deleted to make a retry look clean.
+        self.target.write_text("original")
+        shim_dir = self.root / "shim"
+        shim_dir.mkdir()
+        shim = shim_dir / "mv"
+        shim.write_text(
+            "#!/bin/sh\n"
+            "# Fail any rename whose destination is the GTK CSS target.\n"
+            "for last; do :; done\n"
+            'case "${last}" in */gtk.css) exit 1 ;; esac\n'
+            f'exec {shutil.which("mv")} "$@"\n')
+        shim.chmod(0o755)
+        env = dict(os.environ, PATH=f"{shim_dir}{os.pathsep}{os.environ['PATH']}")
+        result = self.install(check=False, env=env)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(self.backup.exists())
+        self.assertEqual(self.backup.read_text(), "original")
+        self.assertIn("your original CSS is at", result.stderr)
 
 
 class BackupPreflightTests(unittest.TestCase):
@@ -244,6 +268,36 @@ class RecordIsOursTests(unittest.TestCase):
         self.record.write_text("")
         self.install_record.write_text("/home/someone/checkout-a\n")
         self.assertEqual(self.ours("/home/someone/checkout-b"), 0)
+
+
+class MarkerOwnershipTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = pathlib.Path(self.tmp.name)
+        self.marker = self.root / "gtk-theme.pending"
+
+    def ours(self, install_dir, content=None):
+        if content is not None:
+            self.marker.write_text(content)
+        return subprocess.run(
+            ["bash", "-eu", "-c", HELPERS + '\nmarker_is_ours "$@"', "test",
+             str(self.marker), install_dir],
+            check=False, capture_output=True, text=True).returncode
+
+    def test_missing_marker_is_not_ours(self):
+        self.assertNotEqual(self.ours("/home/someone/checkout-b"), 0)
+
+    def test_marker_from_this_checkout_is_ours(self):
+        self.assertEqual(
+            self.ours("/home/someone/checkout-b", "/home/someone/checkout-b\n"), 0)
+
+    def test_marker_from_another_checkout_is_not_ours(self):
+        self.assertNotEqual(
+            self.ours("/home/someone/checkout-b", "/home/someone/checkout-a\n"), 0)
+
+    def test_empty_marker_from_an_earlier_version_is_ours(self):
+        self.assertEqual(self.ours("/home/someone/checkout-b", ""), 0)
 
 
 class StatePublishTests(unittest.TestCase):

@@ -23,7 +23,9 @@ LOCK_FILE="${STATE_DIR}/install.lock"
 take_lock() {
   command -v flock >/dev/null 2>&1 || return 0
   mkdir -p "${STATE_DIR}" 2>/dev/null || return 0
-  exec 8>"${LOCK_FILE}" 2>/dev/null || return 0
+  # Open the descriptor inside a group: a redirection on a bare `exec` stays in
+  # effect for the rest of the script, which would hide every later diagnostic.
+  { exec 8>"${LOCK_FILE}"; } 2>/dev/null || return 0
   flock 8 2>/dev/null || true
   return 0
 }
@@ -102,10 +104,14 @@ link_with_backup() {
   fi
   if ! mv -fT -- "${staged}" "${target_file}"; then
     rm -f -- "${staged}"
-    # Drop the backup made moments ago: leaving it behind with the original CSS
-    # still in place turns a failed install into a collision that blocks retry.
+    # The backup is now the only copy of the user's original CSS, so a failed
+    # restore must keep it and say where it went: deleting it would lose edits a
+    # writer made into the moved inode, and no later install could recover them.
     if [ "${created_backup}" = "1" ]; then
-      mv -fT -- "${backup_file}" "${target_file}" 2>/dev/null || rm -f -- "${backup_file}"
+      if ! mv -fT -- "${backup_file}" "${target_file}" 2>/dev/null; then
+        echo "Could not restore ${target_file}; your original CSS is at ${backup_file}" >&2
+        echo "Move it back into place yourself, then run the installer again." >&2
+      fi
     fi
     return 1
   fi
@@ -182,6 +188,17 @@ record_is_ours() {
   return 0
 }
 
+# True when the pending-restore marker was written by this checkout. An empty
+# marker predates ownership tagging, so it is treated as ours; a marker naming
+# another checkout authorizes that checkout's retry, not ours.
+marker_is_ours() {
+  local pending="$1" install_dir="$2"
+  [ -e "${pending}" ] || return 1
+  local owner
+  owner="$(cat "${pending}" 2>/dev/null || true)"
+  [ -z "${owner}" ] || [ "${owner}" = "${install_dir}" ]
+}
+
 clean_build_caches() {
   echo "Cleaning build caches for a fresh rebuild..."
   rm -rf "${REPO_DIR}/native-effect/build"
@@ -248,10 +265,17 @@ install_theme() {
         # only copy of the user's earlier choice, so adopt the record instead of
         # deleting it. Once another theme is selected the record is stale.
         live_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
+        if [ -z "${live_theme}" ]; then
+          # An unreadable selection is not evidence that the record is stale.
+          # Deleting it would drop the only copy of the user's earlier choice, so
+          # stop before selecting our theme instead of guessing.
+          echo "Could not read the current GTK theme; keeping ${record} and ${install_record}" >&2
+          return 1
+        fi
         if [ "${live_theme}" = "'${THEME_NAME}'" ]; then
           write_state_file "${install_record}" "${REPO_DIR}" || return 1
         else
-          rm -f "${record}" "${install_record}"
+          rm -f "${record}" "${install_record}" "${STATE_DIR}/gtk-theme.pending"
         fi
       else
         # Record written before installations were tracked: adopt it instead of
@@ -269,6 +293,10 @@ install_theme() {
         # restore it in uninstall.
         write_state_file "${record}" "${current_theme}" || return 1
         write_state_file "${install_record}" "${REPO_DIR}" || return 1
+        # A marker from an interrupted uninstall authorized the record this
+        # capture replaced. Keeping it would let a later uninstall apply the new
+        # value over a deliberate choice, so it goes with the old record.
+        rm -f "${STATE_DIR}/gtk-theme.pending"
       fi
     fi
     gsettings set org.gnome.desktop.interface gtk-theme "${THEME_NAME}"
@@ -317,13 +345,15 @@ uninstall_theme() {
   # Mark that this uninstall still owes a theme restore, so a run interrupted
   # after the disable handler fired can retry instead of reading the Adwaita
   # reset as a deliberate user choice. Only when our theme is actually selected:
-  # a user who already picked Adwaita is owed nothing. An existing marker from
-  # an earlier interrupted run is left untouched.
+  # a user who already picked Adwaita is owed nothing. The marker names the
+  # checkout it belongs to; one left by another checkout is not ours to reuse.
   if [ "${owns_record}" = "1" ] && [ -s "${record}" ] \
      && { [ "${before_theme}" = "'${THEME_NAME}'" ] || [ -z "${before_theme}" ]; }; then
-    mkdir -p "${STATE_DIR}" || true
-    if [ ! -e "${pending}" ]; then
-      : > "${pending}" 2>/dev/null || true
+    if [ -e "${pending}" ] && ! marker_is_ours "${pending}" "${REPO_DIR}"; then
+      echo "Leaving the restore marker of another checkout untouched in ${pending}" >&2
+    else
+      mkdir -p "${STATE_DIR}" || true
+      write_state_file "${pending}" "${REPO_DIR}" || true
     fi
   fi
 
@@ -362,11 +392,13 @@ uninstall_theme() {
       if [ -e "${record}" ]; then
         rm -f "${record}"
       fi
-      rm -f "${pending}"
+      if marker_is_ours "${pending}" "${REPO_DIR}"; then
+        rm -f "${pending}"
+      fi
     fi
     live_theme="$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null || true)"
     local pending_flag=0
-    if [ -e "${pending}" ]; then pending_flag=1; fi
+    if marker_is_ours "${pending}" "${REPO_DIR}"; then pending_flag=1; fi
     target_theme="$(theme_restore_target "${before_theme}" "${saved_theme}" "${live_theme}" "${THEME_NAME}" "${pending_flag}")"
     if [ -n "${target_theme}" ]; then
       if gsettings set org.gnome.desktop.interface gtk-theme "${target_theme}"; then
@@ -374,7 +406,9 @@ uninstall_theme() {
         if [ -n "${saved_theme}" ]; then
           rm -f "${record}"
         fi
-        rm -f "${pending}"
+        if marker_is_ours "${pending}" "${REPO_DIR}"; then
+          rm -f "${pending}"
+        fi
       else
         # Keep record and marker: the restore is still owed, so a retry can apply
         # it without guessing whether the change was the user's.
@@ -384,7 +418,9 @@ uninstall_theme() {
       # The user picked another theme; keep the record instead of discarding it,
       # and stop treating the restore as owed.
       echo "Keeping the theme you selected; saved preference kept in ${record}"
-      rm -f "${pending}"
+      if marker_is_ours "${pending}" "${REPO_DIR}"; then
+        rm -f "${pending}"
+      fi
     fi
   fi
 
